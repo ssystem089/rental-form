@@ -176,6 +176,7 @@ tr.disc td.num{color:var(--red)}   /* 2026-10-30 使用者：折讓金額紅字 
         <div class="bank-row"><dt>匯款帳戶</dt><dd>簡約體制有限公司<br><span class="bank">國泰世華 013 南港分行 1069<br><a href="#qrCard">1060 3500 3935</a></span></dd></div></dl>
         <div class="stamp" aria-hidden="true"><svg viewBox="0 0 280 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"> <rect x="3" y="3" width="274" height="124" rx="14" fill="none" stroke="#2563eb" stroke-width="4"/> <line x1="222" y1="3" x2="222" y2="127" stroke="#2563eb" stroke-width="3"/> <path d="M 18 24 L 32 38 L 46 24 M 18 38 L 32 52 L 46 38 M 18 52 L 32 66 L 46 52" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/> <text x="56" y="38" font-size="18.5" font-weight="bold" fill="#2563eb" font-family="'Noto Sans TC', sans-serif">簡約體制有限公司</text> <line x1="55" y1="46" x2="216" y2="46" stroke="#2563eb" stroke-width="2.5"/> <text x="136" y="78" font-size="28" font-weight="bold" fill="#2563eb" font-family="'Courier New', monospace" text-anchor="middle" letter-spacing="1.5">24932067</text> <line x1="55" y1="88" x2="216" y2="88" stroke="#2563eb" stroke-width="2.5"/> <text x="136" y="106" font-size="12" font-weight="bold" fill="#2563eb" font-family="'Noto Sans TC', sans-serif" text-anchor="middle">台北市南港區舊莊街一段</text> <text x="136" y="122" font-size="12" font-weight="bold" fill="#2563eb" font-family="'Noto Sans TC', sans-serif" text-anchor="middle">242 號 3 樓</text> <text x="250" y="24" font-size="15" font-weight="bold" fill="#2563eb" font-family="'Noto Sans TC', sans-serif" writing-mode="vertical-rl" letter-spacing="3">統一發票專用章</text> </svg></div></section>
       </div>
+      <div class="pay" id="qEstNote" hidden><p>這是估價單（不含總計）。請在 LINE 回覆需要哪幾項，確認後為您開立正式報價單。</p></div>
       <div class="notes" id="qNotesBox" hidden>備註<ol id="qNotes"></ol></div>
     </article>
 
@@ -231,7 +232,47 @@ tr.disc td.num{color:var(--red)}   /* 2026-10-30 使用者：折讓金額紅字 
     $("state").hidden = false; $("doc").hidden = true;
   }
 
+  // 2026-12-09 #橘方：估價單（E 開頭）列品項單價、數量、小計，不加總、不給匯款資訊；客人回覆要哪幾項再開正式報價
+  function renderEstimate(q) {
+    document.title = "估價單 " + q.no + "｜簡約體制有限公司";
+    document.querySelector(".head span").textContent = "線上估價單";
+    document.querySelector(".title h1").textContent = "估價單";
+    $("page").setAttribute("aria-label", "估價單");
+    document.querySelector("#page .meta div:nth-child(2) dt").textContent = "估價日期";
+    document.querySelector("thead th:last-child").textContent = "小計";
+    document.querySelector(".sum").hidden = true;
+    document.querySelector(".terms").hidden = true;
+    $("qEstNote").hidden = false;
+    var panel = document.querySelector("section.panel");
+    panel.querySelector("h2").textContent = "確認品項";
+    panel.querySelector(".acct").hidden = true; $("qrWrap").hidden = true; $("copyBtn").hidden = true;
+    panel.querySelector(".hint").textContent = "請在 LINE 告訴我們需要哪幾項，確認後會傳正式報價單（含總計與匯款資訊）。下載 PDF：在列印畫面選「儲存為 PDF」。";
+    $("qNo").textContent = q.no;
+    $("qName").textContent = q.name || "";
+    $("qDate").textContent = q.date || "";
+    $("qPhone").textContent = q.phone || "—";
+    $("qExp").textContent = q.expires || "";
+    $("qTax").textContent = q.tax_id || ""; $("qTaxIdRow").hidden = !q.tax_id;
+    $("qTitle").textContent = q.title || ""; $("qTitleRow").hidden = !q.title;
+    var tb = $("qRows");
+    (q.items || []).forEach(function (it, k) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "n", (k < 9 ? "0" : "") + (k + 1)));
+      tr.appendChild(el("td", "", it.name));
+      tr.appendChild(el("td", "r num", String(it.qty)));
+      tr.appendChild(el("td", "r num", money(it.price)));
+      tr.appendChild(el("td", "r num", money(it.amount != null ? it.amount : it.qty * it.price)));
+      tb.appendChild(tr);
+    });
+    if (q.notes && q.notes.length) {
+      q.notes.forEach(function (n) { $("qNotes").appendChild(el("li", "", n)); });
+      $("qNotesBox").hidden = false;
+    }
+    $("state").hidden = true; $("doc").hidden = false;
+  }
+
   function render(q) {
+    if (q.estimate) { renderEstimate(q); return; }
     document.title = "報價單 " + q.no + "｜簡約體制有限公司";
     $("qNo").textContent = q.no;
     $("qName").textContent = q.name || "";
@@ -338,7 +379,7 @@ tr.disc td.num{color:var(--red)}   /* 2026-10-30 使用者：折讓金額紅字 
         else showState("暫時無法讀取", "請稍後重新載入。", { retry: true, line: true });
         return;
       }
-      if (d.state === "expired") { showState("報價已過期", "報價已過期，請 LINE 聯繫。", { no: d.no, line: true }); return; }
+      if (d.state === "expired") { showState(/^E/.test(d.no || "") ? "估價已過期" : "報價已過期", (/^E/.test(d.no || "") ? "估價" : "報價") + "已過期，請 LINE 聯繫。", { no: d.no, line: true }); return; }
       if (d.state === "void") { showState("此報價單已作廢", "如需重新報價，請 LINE 聯繫。", { no: d.no, line: true }); return; }
       if (d.state === "valid" && d.quote) { render(d.quote); return; }
       showState("暫時無法讀取", "請稍後重新載入。", { retry: true, line: true });
