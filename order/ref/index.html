@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f4f5f7">
+<title>朋友推薦｜SSystem 手機租借</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#f4f5f7;color:#1d1d1f;line-height:1.7}
+main{max-width:520px;margin:0 auto;padding:28px 20px}
+.card{background:#fff;border-radius:18px;padding:24px 22px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h1{font-size:22px;margin:0 0 6px}
+.big{font-size:17px;margin:12px 0}
+.n{color:#68717d;font-size:14px;margin:8px 0 0}
+.btn{display:block;text-align:center;margin:18px 0 0;padding:14px 16px;border-radius:12px;background:#047A35;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.btn.sub{background:#eaf3ff;color:#0071e3;font-weight:500}
+[hidden]{display:none!important}
+</style></head>
+<body><main><div class="card">
+<h1>推薦朋友租，雙方各折 100 元！</h1>
+<p class="big" id="msg" role="status">正在確認推薦…</p>
+<p class="n" id="sub"></p>
+<a class="btn" id="add" href="https://line.me/R/ti/p/@387wfayl" hidden>加入 SSystem 官方 LINE</a>
+<a class="btn sub" id="ask" hidden>開始詢問租借</a>
+</div></main>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+/* 2026-12-10 #橘方 推薦回饋：LIFF 讀 ID Token → admin 記推薦人；引導加好友 */
+(function(){
+  var LIFF_ID = "2011411630-pdbfMEEs";
+  var API = "https://admin.24932067.xyz/api/referral/bind";
+  var msg = document.getElementById("msg"), sub = document.getElementById("sub");
+  var add = document.getElementById("add"), ask = document.getElementById("ask");
+  ask.href = "https://line.me/R/oaMessage/@387wfayl/?" + encodeURIComponent("朋友推薦，我想租借");
+  function getR(){
+    var q = new URLSearchParams(location.search), r = q.get("r"), st = q.get("liff.state");
+    if (!r && st) { r = new URLSearchParams(st.replace(/^[^?]*\?/, "")).get("r"); }
+    return /^[A-Za-z0-9]{8}$/.test(r || "") ? r : "";
+  }
+  var TEXT = {
+    ok: ["已記下推薦！", "第一次租借報價時，會折 NT$100。直接在官方 LINE 詢問就可以。"],
+    already: ["你已經有推薦人了", "以第一次點的推薦連結為準，第一次租借一樣折 NT$100。"],
+    self: ["這是你自己的推薦連結", "把這個連結傳給朋友，朋友第一次租借成交，你們各折 NT$100。"],
+    old: ["推薦優惠只限第一次租借", "你之前租過了，歡迎把你自己的推薦連結（在收執聯或歸還通知裡）傳給朋友。"],
+    bad_code: ["推薦連結不完整", "請朋友重新傳一次連結，或詢問時直接說推薦人的名字。"],
+    fail: ["暫時記不到推薦", "詢問時跟客服說推薦人的名字就好，一樣會幫你處理。"]
+  };
+  function show(k){ var t = TEXT[k] || TEXT.fail; msg.textContent = t[0]; sub.textContent = t[1]; }
+  function friendButtons(){
+    if (!liff.getFriendship) { add.hidden = false; return; }
+    liff.getFriendship().then(function(f){ (f && f.friendFlag ? ask : add).hidden = false; }).catch(function(){ add.hidden = false; });
+  }
+  var r = getR();
+  if (!r) { show("bad_code"); add.hidden = false; return; }
+  liff.init({ liffId: LIFF_ID }).then(function(){
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    var tok = liff.getIDToken();
+    if (!tok) { show("fail"); friendButtons(); return; }
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ r: r, id_token: tok }) })
+      .then(function(res){ return res.json(); })
+      .then(function(d){ show(d && d.status && TEXT[d.status] ? d.status : "fail"); })
+      .catch(function(){ show("fail"); })
+      .then(friendButtons);
+  }).catch(function(){ show("fail"); add.hidden = false; });
+})();
+</script>
+</body></html>
