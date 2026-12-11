@@ -30,6 +30,8 @@
   var GAS = "https://script.google.com/macros/s/AKfycbwxba9UJgmHSl-OZBHeYiLbXnFEH1a8vm-HIr1eNpXpLadmqKlujecgQSmgUAZMNd8/exec";
   // Cloudflare 快取（doc-edge）：有存好的頁面立刻顯示；連不上或沒設定就直接找 GAS（2026-10-20）
   var EDGE = "https://service.24932067.xyz/doc-edge";
+  // 2026-12-11 #橘方：舊版報價單把語言記在全站（看過英文單，其他中文單也變英文）→ 清掉舊的全站記憶，新版改成每張單各自記
+  try { localStorage.removeItem("preferred_lang"); } catch (e) {}
   var VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">';
 
   function showError(text) {
