@@ -589,6 +589,15 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 .link-button.secondary,[data-theme="dark"] .link-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 .btn-inquiry,[data-theme="dark"] .btn-inquiry,.btn-submit,[data-theme="dark"] .btn-submit{background:var(--ink);color:var(--on-ink)}
 .fb-open{background:var(--line-green)}
+/* 2026-12-18 #橘方：詢問按鈕加「右側圓形箭頭」（Studio X 風）：滑過箭頭往右推、圓圈微放大；手機按下箭頭往右彈一下 */
+.btn-inquiry{position:relative;display:flex;align-items:center;justify-content:center;padding:11px 52px}
+.btn-inquiry::before{content:"";position:absolute;right:8px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--on-ink);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.btn-inquiry::after{content:"";position:absolute;right:16px;top:50%;width:16px;height:16px;margin-top:-8px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.btn-inquiry:hover{opacity:1}.btn-inquiry:hover::before{transform:scale(1.1)}.btn-inquiry:hover::after{transform:translateX(3px)}}
+.btn-inquiry:active::after{animation:inqNudge .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes inqNudge{40%{transform:translateX(6px)}100%{transform:translateX(0)}}
+.btn-inquiry:disabled::before,.btn-inquiry:disabled::after{opacity:.5}
+@media (prefers-reduced-motion:reduce){.btn-inquiry::before,.btn-inquiry::after{transition:none;animation:none!important;transform:none!important}}
 .price-main,.price-tier{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .toast-capsule{border-radius:6px}
 .step-number,.step-num{font-family:var(--mono)}
