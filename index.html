@@ -221,14 +221,14 @@ select:focus, input[type="text"]:focus { border-color: var(--accent-blue); box-s
   user-select: none;
 }
 .calendar-guide-title {
-  color: var(--accent-blue);
+  color: var(--text-main);
   font-weight: 700;
   font-size: 12px;
 }
 .calendar-guide-toggle-icon {
   font-size: 15px;
   font-weight: 700;
-  color: var(--accent-blue);
+  color: var(--text-main);
   line-height: 1;
   width: 20px;
   height: 20px;
@@ -339,7 +339,10 @@ select:focus, input[type="text"]:focus { border-color: var(--accent-blue); box-s
 .cal-legend { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11.5px; font-weight: 700; line-height: 1.5; color: var(--text-light); }
 .cal-legend i { flex: none; width: 12px; display: flex; justify-content: center; }
 .cal-legend i::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
-.cal-events-title { font-size: 11.5px; font-weight: 700; color: var(--text-light); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.cal-events-title { font-size: 11.5px; font-weight: 700; color: var(--text-light); display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: -8px 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.cal-events-title::after { content: "+"; margin-left: auto; padding: 0 4px; font-size: 18px; font-weight: 700; line-height: 1; color: var(--text-main); }
+.cal-events-title[aria-expanded="true"]::after { content: "−"; }
+.cal-events-title:focus-visible { outline: 2px solid var(--ev); outline-offset: 2px; border-radius: 4px; }
 .cal-events-title::before { content: ""; width: 12px; height: 3px; border-radius: 1.5px; background: var(--ev); }
 .cal-events ul { margin: 0; padding: 0; list-style: none; }
 .cal-events li { padding: 3px 0; border-top: 1px dashed var(--border-color); }
@@ -915,7 +918,7 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
         <canvas class="cc-canvas" id="ccCanvas" aria-hidden="true"></canvas>
         </div>
         <div class="cal-legend" id="calLegendRow"><i aria-hidden="true"></i><span id="calLegend">熱門檔期</span></div>
-        <div class="cal-events" id="calEvents" aria-live="polite"></div>
+        <div class="cal-events" id="calEvents"></div>
 
         <!-- 取機時間膠囊選單 -->
         <div class="time-pill-section">
@@ -1694,6 +1697,7 @@ function renderCalendar(){
 }
 
 // 當月大型活動清單（同場館同名稱的連續日期合併成一行；選到的起訖日內的活動標紫色）
+let evOpen = false;
 function renderMonthEvents(y, m){
   const box = document.getElementById("calEvents");
   if (!box) return;
@@ -1710,9 +1714,11 @@ function renderMonthEvents(y, m){
   });
   const list = Object.values(groups).sort((a, b) => a.days[0] < b.days[0] ? -1 : 1);
   if (!list.length) return;
-  const title = document.createElement("div");
-  title.className = "cal-events-title";
-  title.textContent = S().evTitle;
+  // 2026-12-21 #橘方：預設收起，點標題才展開；換月份、選日期時維持使用者剛才的狀態
+  const title = document.createElement("button");
+  title.type = "button"; title.className = "cal-events-title";
+  title.textContent = `${S().evTitle} (${list.length})`;
+  title.setAttribute("aria-controls", "calEventsBody");
   const ul = document.createElement("ul");
   const s0 = (calStartDate || "").replace(/-/g, "/"), s1 = (calEndDate || calStartDate || "").replace(/-/g, "/");
   list.forEach(g => {
@@ -1730,7 +1736,12 @@ function renderMonthEvents(y, m){
   const note = document.createElement("div");
   note.className = "cal-events-note";
   note.textContent = S().evNote;
-  box.append(title, ul, note);
+  const body = document.createElement("div"); body.id = "calEventsBody";
+  body.append(ul, note);
+  const paint = () => { body.hidden = !evOpen; title.setAttribute("aria-expanded", evOpen); };
+  title.onclick = () => { evOpen = !evOpen; paint(); };
+  paint();
+  box.append(title, body);
 }
 
 function onDateCellClick(dateStr){
