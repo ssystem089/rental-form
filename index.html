@@ -544,6 +544,17 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 /* 備用複製抽屜 */
 .fallback { display: none; position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 18px 14px max(18px, env(safe-area-inset-bottom)); background: var(--card-bg); border-top: 1px solid var(--border-dark); border-radius: 12px 12px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
 .fallback.show { display: block; }
+/* 2026-12-21 #橘方：詢問視窗加關閉鈕；點視窗外面或按 Esc 也能關；電腦版改成置中小視窗 */
+.fb-mask { display: none; position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.5); cursor: pointer; }
+.fb-mask.show { display: block; }
+.fallback { max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; }
+.fallback h2 { padding-right: 44px; }
+.fb-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; }
+.fb-close:hover { background: var(--panel-bg); color: var(--text-main); }
+.fb-close svg { width: 20px; height: 20px; }
+@media (min-width: 700px) {
+  .fallback { left: 50%; right: auto; top: 50%; bottom: auto; width: 560px; max-width: calc(100vw - 48px); transform: translate(-50%, -50%); padding: 22px; border: 1px solid var(--border-color); border-radius: 12px; }
+}
 .fallback h2 { margin: 0 0 6px; font-size: 16px; color: var(--text-main); }
 .fallback p { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
 textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; resize: none; font-size: 13px; }
@@ -935,7 +946,9 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
   </div>
 </main>
 
-<section id="fallbackSheet" class="fallback">
+<div id="fbMask" class="fb-mask"></div>
+<section id="fallbackSheet" class="fallback" role="dialog" aria-modal="true" aria-labelledby="fallbackTitle">
+  <button type="button" class="fb-close" id="fbClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="fallbackTitle">設備詢問內容</h2>
   <p id="fallbackGuide">請複製設備與日期，貼至官方 LINE 聊天室送出；姓名電話直接在聊天室補充即可。</p>
   <textarea id="fallbackText" readonly></textarea>
@@ -2038,6 +2051,7 @@ function fallback(m){
   document.getElementById("copyButton").textContent = S().copy;
   document.getElementById("fallbackText").value = m;
   document.getElementById("fallbackSheet").classList.add("show");
+  document.getElementById("fbMask").classList.add("show");
   // 2026-10-24：電腦版加 LINE 連結與 QR Code（手機掃描後內容自動帶入）
   const oaUrl = `https://line.me/R/oaMessage/${LINE_OA_ID.replace("@", "%40")}/?${encodeURIComponent(m)}`;
   const en = currentLang === "en";
@@ -2067,7 +2081,7 @@ function drawQr(url){
   document.head.appendChild(sc);
 }
 
-function closeFallback(){ document.getElementById("fallbackSheet").classList.remove("show"); }
+function closeFallback(){ ["fallbackSheet", "fbMask"].forEach(i => document.getElementById(i).classList.remove("show")); }
 
 async function copyFallback(){
   const a = document.getElementById("fallbackText");
@@ -2166,6 +2180,9 @@ document.addEventListener("DOMContentLoaded", () => {
   
   document.getElementById("inquiryButton").onclick = inquiry;
   document.getElementById("backButton").onclick = closeFallback;
+  document.getElementById("fbClose").onclick = closeFallback;
+  document.getElementById("fbMask").onclick = closeFallback;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeFallback(); });
   document.getElementById("copyButton").onclick = copyFallback;
 
 
