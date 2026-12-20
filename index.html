@@ -330,7 +330,7 @@ select:focus, input[type="text"]:focus { border-color: var(--accent-blue); box-s
   font-weight: 700; 
 }
 /* 活動標記（2026-11-18）：日期下方細線＋月曆下方當月活動清單；只列名稱，不代表檔期 */
-.ev-mark { width: 12px; height: 2px; border-radius: 1px; margin-top: 2px; background: #8b5cf6; }
+.ev-mark { width: 12px; height: 3px; border-radius: 1.5px; margin-top: 2px; background: var(--ev); }
 .cal-cell.disabled .ev-mark { display: none; }
 .cal-cell.range-start .ev-mark, .cal-cell.range-end .ev-mark { background: #ffffff; }
 .cal-events { margin-top: 10px; font-size: 12px; line-height: 1.55; color: var(--text-main); }
@@ -340,11 +340,11 @@ select:focus, input[type="text"]:focus { border-color: var(--accent-blue); box-s
 .cal-legend i { flex: none; width: 12px; display: flex; justify-content: center; }
 .cal-legend i::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
 .cal-events-title { font-size: 11.5px; font-weight: 700; color: var(--text-light); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-.cal-events-title::before { content: ""; width: 12px; height: 2px; border-radius: 1px; background: #8b5cf6; }
+.cal-events-title::before { content: ""; width: 12px; height: 3px; border-radius: 1.5px; background: var(--ev); }
 .cal-events ul { margin: 0; padding: 0; list-style: none; }
 .cal-events li { padding: 3px 0; border-top: 1px dashed var(--border-color); }
 .cal-events li:first-child { border-top: 0; }
-.cal-events li.sel { color: #8b5cf6; font-weight: 700; }
+.cal-events li.sel { color: var(--ev); font-weight: 700; }
 .cal-events .ev-d { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 6px; }
 .cal-events .ev-v { color: var(--text-light); }
 .cal-events-note { margin-top: 4px; font-size: 11px; color: var(--text-light); }
@@ -634,8 +634,9 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 /* 2026-11-09 使用者：價目表上方提醒提早預定（淡黃＋香檳金） */
 .book-early{margin:4px 0 14px;padding:10px 12px;background:var(--accent-blue-bg);border:1px solid var(--accent-blue-border);border-left:2px solid var(--gold);color:var(--text-main);font-size:13.5px;line-height:1.6;border-radius:2px}
 /* 布料月曆（2026-12-21 #橘方）：永遠展開；進畫面與換月時像布一樣垂下再攤平。自己寫的，沒有用別人的程式碼 */
-:root { --cc-top:#ffffff; --cc-a:#fdfcfa; --cc-b:#f3f1ec; --cc-line:#dcd9d1; --cc-ink:#16171a; --cc-dim:#8b8a85; --cc-chip:#17181b; --cc-chip-ink:#ffffff; --cc-band:#e4e1d8; --cc-halftone:rgba(255,255,255,.16); }
-[data-theme="dark"] { --cc-top:#131312; --cc-a:#23221f; --cc-b:#191917; --cc-line:#34332f; --cc-ink:#f1efe9; --cc-dim:#85837c; --cc-chip:#efede7; --cc-chip-ink:#151513; --cc-band:#36342f; --cc-halftone:rgba(0,0,0,.2); }
+/* 2026-12-21 #橘方 等26 選 C：活動線紫→桃紅（--ev 一般底、--ev-on 選取的日期底色相反） */
+:root { --ev:#c02668; --ev-on:#ff8fbd; --cc-top:#ffffff; --cc-a:#fdfcfa; --cc-b:#f3f1ec; --cc-line:#dcd9d1; --cc-ink:#16171a; --cc-dim:#8b8a85; --cc-chip:#17181b; --cc-chip-ink:#ffffff; --cc-band:#e4e1d8; --cc-halftone:rgba(255,255,255,.16); }
+[data-theme="dark"] { --ev:#ff8fbd; --ev-on:#c02668; --cc-top:#131312; --cc-a:#23221f; --cc-b:#191917; --cc-line:#34332f; --cc-ink:#f1efe9; --cc-dim:#85837c; --cc-chip:#efede7; --cc-chip-ink:#151513; --cc-band:#36342f; --cc-halftone:rgba(0,0,0,.2); }
 .cc-card { position: relative; margin-bottom: 2px; -webkit-tap-highlight-color: transparent; }
 .cc-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; background: var(--cc-top); border: 1px solid var(--cc-line); border-radius: 12px 12px 0 0; color: var(--cc-ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cc-head svg { width: 17px; height: 17px; flex: none; opacity: .75; }
@@ -663,7 +664,7 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 .cc-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; gap: 3px; justify-content: center; align-items: center; }
 .cc-card .cell-dot { width: 5px; height: 5px; margin: 0; }
 .cc-card .ev-mark { width: 9px; height: 2px; margin: 0; }
-.cc-card .cal-cell.range-start .ev-mark, .cc-card .cal-cell.range-end .ev-mark { background: #8b5cf6; }
+.cc-card .cal-cell.range-start .ev-mark, .cc-card .cal-cell.range-end .ev-mark { background: var(--ev-on); }
 .cc-card .p-yellow.range-start .cell-dot, .cc-card .p-yellow.range-end .cell-dot { background-color: #f59e0b !important; }
 .cc-card .p-red.range-start .cell-dot, .cc-card .p-red.range-end .cell-dot { background-color: #ef4444 !important; }
 </style>
