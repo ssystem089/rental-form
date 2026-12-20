@@ -607,6 +607,39 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 
 /* 2026-11-09 使用者：價目表上方提醒提早預定（淡黃＋香檳金） */
 .book-early{margin:4px 0 14px;padding:10px 12px;background:var(--accent-blue-bg);border:1px solid var(--accent-blue-border);border-left:2px solid var(--gold);color:var(--text-main);font-size:13.5px;line-height:1.6;border-radius:2px}
+/* 布料月曆（2026-12-21 #橘方）：永遠展開；進畫面與換月時像布一樣垂下再攤平。自己寫的，沒有用別人的程式碼 */
+:root { --cc-top:#ffffff; --cc-a:#fdfcfa; --cc-b:#f3f1ec; --cc-line:#dcd9d1; --cc-ink:#16171a; --cc-dim:#8b8a85; --cc-chip:#17181b; --cc-chip-ink:#ffffff; --cc-band:#e4e1d8; --cc-halftone:rgba(255,255,255,.16); }
+[data-theme="dark"] { --cc-top:#131312; --cc-a:#23221f; --cc-b:#191917; --cc-line:#34332f; --cc-ink:#f1efe9; --cc-dim:#85837c; --cc-chip:#efede7; --cc-chip-ink:#151513; --cc-band:#36342f; --cc-halftone:rgba(0,0,0,.2); }
+.cc-card { position: relative; margin-bottom: 2px; -webkit-tap-highlight-color: transparent; }
+.cc-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; background: var(--cc-top); border: 1px solid var(--cc-line); border-radius: 12px 12px 0 0; color: var(--cc-ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cc-head svg { width: 17px; height: 17px; flex: none; opacity: .75; }
+.cc-head.empty { color: var(--cc-dim); font-weight: 500; }
+.cc-panel { position: relative; z-index: 1; padding: 12px 10px 14px; background: linear-gradient(var(--cc-a), var(--cc-b)); border: 1px solid var(--cc-line); border-top: 0; border-radius: 0 0 14px 14px; color: var(--cc-ink); }
+.cc-hide .cc-panel { opacity: 0; transition: none; }
+.cc-canvas { position: absolute; z-index: 2; pointer-events: none; display: none; }
+.cc-canvas.on { display: block; }
+.cc-card .cal-nav { margin-bottom: 6px; }
+.cc-card .cal-title { font-size: 16px; font-weight: 700; color: var(--cc-ink); }
+.cc-card .cal-btn { background: transparent; border: 0; width: 44px; height: 44px; font-size: 24px; font-weight: 400; color: var(--cc-ink); }
+.cc-card .cal-weekdays { margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--cc-dim); }
+.cc-card .cal-grid { gap: 2px 0; }
+.cc-card .cal-cell { height: 44px; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 16px; font-weight: 500; color: var(--cc-ink) !important; transition: none; }
+.cc-card .cal-cell * { transition: none; }
+.cc-card .cal-cell.disabled { color: var(--cc-dim) !important; opacity: .45; }
+.cc-card .cal-cell.out { opacity: .28; }
+.cc-band { position: absolute; top: 3px; bottom: 3px; left: 0; right: 0; background-color: var(--cc-band); }
+.cc-band.l { left: 4px; border-radius: 11px 0 0 11px; }
+.cc-band.r { right: 4px; border-radius: 0 11px 11px 0; }
+.cc-band.l.r { border-radius: 11px; }
+.cc-chip { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 11px; }
+.range-start .cc-chip, .range-end .cc-chip { background-color: var(--cc-chip); background-image: radial-gradient(var(--cc-halftone) .8px, transparent 1.1px); background-size: 3px 3px; color: var(--cc-chip-ink); font-weight: 700; }
+.today .cc-chip { font-weight: 800; }
+.cc-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; gap: 3px; justify-content: center; align-items: center; }
+.cc-card .cell-dot { width: 5px; height: 5px; margin: 0; }
+.cc-card .ev-mark { width: 9px; height: 2px; margin: 0; }
+.cc-card .cal-cell.range-start .ev-mark, .cc-card .cal-cell.range-end .ev-mark { background: #8b5cf6; }
+.cc-card .p-yellow.range-start .cell-dot, .cc-card .p-yellow.range-end .cell-dot { background-color: #f59e0b !important; }
+.cc-card .p-red.range-start .cell-dot, .cc-card .p-red.range-end .cell-dot { background-color: #ef4444 !important; }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/ss-theme-switch.css?v=2026110903">
@@ -836,15 +869,21 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
       </div>
 
       <div class="calendar-box">
+        <div class="cc-card" id="ccCard">
+        <div class="cc-head empty" id="ccHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="ccRange"></span></div>
+        <div class="cc-panel" id="ccPanel">
         <div class="cal-nav">
-          <button type="button" class="cal-btn" id="calPrevBtn" aria-label="Previous Month">◀</button>
+          <button type="button" class="cal-btn" id="calPrevBtn" aria-label="Previous Month">‹</button>
           <span class="cal-title" id="calMonthTitle">2026 年 10 月</span>
-          <button type="button" class="cal-btn" id="calNextBtn" aria-label="Next Month">▶</button>
+          <button type="button" class="cal-btn" id="calNextBtn" aria-label="Next Month">›</button>
         </div>
         <div class="cal-weekdays" id="calWeekdaysContainer">
           <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
         </div>
         <div class="cal-grid" id="calDaysGrid"></div>
+        </div>
+        <canvas class="cc-canvas" id="ccCanvas" aria-hidden="true"></canvas>
+        </div>
         <div class="cal-events" id="calEvents" aria-live="polite"></div>
 
         <!-- 取機時間膠囊選單 -->
@@ -1337,6 +1376,143 @@ function getDatePressure(dateStr) {
   return "green";
 }
 
+/* 布料月曆動畫：把攤平的月曆畫成貼圖，貼在會垂墜的網格上；停下來後換回真正的月曆。動畫中也照樣點得到日期。 */
+const ClothCal = (() => {
+  const card = document.getElementById("ccCard"), panel = document.getElementById("ccPanel"), cv = document.getElementById("ccCanvas");
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NX = 20, NY = 24, N = (NX + 1) * (NY + 1), M = 26, DROP = .42, END = 2.3, TAP = .9;
+  let gl, prog, bufP, bufN, tex, count, W = 0, H = 0, dpr = 1, P, t = 0, last = 0, raf = 0, mode = "", seen = false, guard = 0, tx = 0, ty = 0, tt = 9;
+  const at = (i, j) => (j * (NX + 1) + i) * 3;
+
+  function setup() {
+    gl = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!gl) return false;
+    cv.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null; seen = false; stop(); });   // 顯示晶片中斷：之後就用一般月曆
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform vec2 size;uniform float m;varying vec3 vn;varying vec2 vu;void main(){float k=1.+p.z/900.;vec2 c=vec2(size.x*.5,0.);vec2 q=c+(p.xy-c)*k+vec2(m,0.);vec2 s=size+vec2(2.*m,2.*m);gl_Position=vec4(q.x/s.x*2.-1.,1.-q.y/s.y*2.,-p.z/2000.,1.);vn=n;vu=u;}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec3 vn;varying vec2 vu;uniform sampler2D t;uniform float d;uniform float a;void main(){vec4 c=texture2D(t,vu);vec3 l=normalize(vec3(-.42,-.5,.76));float s=dot(normalize(vn),l)/l.z;float dark=clamp((1.-s)*1.25,0.,1.);vec2 g=fract(gl_FragCoord.xy/(3.*d))-.5;float dot_=1.-smoothstep(dark*.72-.12,dark*.72+.12,length(g));dot_*=step(.02,dark);vec3 col=c.rgb*(1.-dark*.42*a)*(1.-dot_*dark*.5*a);col+=c.a*clamp(s-1.,0.,.5)*.16;gl_FragColor=vec4(col,c.a);}"));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const idx = [], uv = [];
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      uv.push(i / NX, j / NY);
+      if (i < NX && j < NY) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1; idx.push(a, c, b, b, c, c + 1); }
+    }
+    count = idx.length;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    const attr = (name, size, data) => { const b = gl.createBuffer(), l = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); return b; };
+    attr("u", 2, new Float32Array(uv)); bufP = attr("p", 3); bufN = attr("n", 3);
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    P = new Float32Array(N * 3);
+    return true;
+  }
+
+  function layout() {
+    const b = panel.getBoundingClientRect(); W = b.width; H = b.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round((W + 2 * M) * dpr); cv.height = Math.round((H + 2 * M) * dpr);
+    Object.assign(cv.style, { width: W + 2 * M + "px", height: H + 2 * M + "px", left: -M + "px", top: panel.offsetTop + "px" });
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  /* 照真正月曆的位置與顏色畫一張貼圖，所以停下來換回去時看不出接縫 */
+  function paint() {
+    const c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const g = c.getContext("2d"), o = panel.getBoundingClientRect(), css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    g.scale(dpr, dpr);
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r[0], y); g.arcTo(x + w, y, x + w, y + h, r[1]); g.arcTo(x + w, y + h, x, y + h, r[2]); g.arcTo(x, y + h, x, y, r[3]); g.arcTo(x, y, x + w, y, r[0]); g.closePath(); };
+    rr(0, 0, W, H, [0, 0, 14, 14]); g.fillStyle = v("--cc-line"); g.fill();
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, v("--cc-a")); gr.addColorStop(1, v("--cc-b")); rr(1, 0, W - 2, H - 1, [0, 0, 13, 13]); g.fillStyle = gr; g.fill();
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    (function walk(el, alpha) {
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          const s = getComputedStyle(el), q = document.createRange(); q.selectNodeContents(n); const b = q.getBoundingClientRect();
+          g.globalAlpha = alpha; g.fillStyle = s.color; g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+          const m = g.measureText("0"), up = m.fontBoundingBoxAscent || parseFloat(s.fontSize) * .95, dn = m.fontBoundingBoxDescent || parseFloat(s.fontSize) * .23;
+          g.fillText(n.textContent.trim(), b.left - o.left + b.width / 2, b.top - o.top + (b.height - up - dn) / 2 + up);
+        } else if (n.nodeType === 1) {
+          const s = getComputedStyle(n), a = alpha * parseFloat(s.opacity); if (s.display === "none" || a === 0) continue;
+          if (!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor)) {
+            const b = n.getBoundingClientRect(), r = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(k => { const x = s[`border${k}Radius`]; return Math.min(x.includes("%") ? b.width / 2 : parseFloat(x), b.width / 2, b.height / 2); });
+            rr(b.left - o.left, b.top - o.top, b.width, b.height, r); g.globalAlpha = a; g.fillStyle = s.backgroundColor; g.fill();
+            if (n.classList.contains("cc-chip")) { g.save(); g.clip(); g.fillStyle = v("--cc-halftone"); for (let y = 1.5; y < b.height; y += 3) for (let x = 1.5; x < b.width; x += 3) { g.beginPath(); g.arc(b.left - o.left + x, b.top - o.top + y, .95, 0, 7); g.fill(); } g.restore(); }
+          }
+          walk(n, a);
+        }
+      }
+    })(panel, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  }
+
+  /* 布的形狀：整片從標題列下滑出，下襬有直向布褶，落定後前後輕擺、慢慢攤平；點日期時那一點凹下去再彈回 */
+  const ease = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  function shape() {
+    const drop = mode === "drop", f = Math.min(1, t / DROP), u = Math.max(0, t - DROP), off = drop ? -(1 - f * f * (1.6 - .6 * f)) * (H + 10) : 0;
+    const tail = drop ? 1 - ease(END - .7, END, t) : 0, fold = drop ? (u ? Math.exp(-u / .75) * (.62 + .38 * Math.cos(u * 8.5)) : 1) * tail : 0;
+    const swing = drop && u ? Math.exp(-u / .5) * Math.sin(u * 9.5) * tail : 0, sway = drop && u ? Math.exp(-u / .6) * Math.sin(u * 6 + .5) * tail * ease(0, .2, u) : 0;
+    const tapOn = tt < TAP, ta = tapOn ? Math.exp(-tt / .2) * Math.cos(tt * 15) * ease(0, .05, tt) * (1 - ease(TAP - .3, TAP, tt)) : 0;
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      const o = at(i, j), a = i / NX, b = j / NY, h = b * b * (.35 + .65 * b);
+      const w = Math.sin(a * 20 + 1.1 + b * 1.3 + t * 2.2) * .62 + Math.sin(a * 11.5 - .6 - b * 1.8 - t * 1.6) * .5 + Math.sin(a * 31 + t * 3) * .16;
+      let x = a * W + sway * h * 5 + Math.cos(a * 20 + 1.1 + t * 2.2) * fold * h * 2.2, y = b * H + off, z = w * fold * h * 15 + swing * h * 30;
+      y += (w * 5 - 4) * fold * h + (drop && u ? Math.exp(-u / .18) * Math.sin(u * 17) * b * 7 * tail : 0);
+      if (tapOn) { const dx = a * W - tx, dy = b * H - ty, d = Math.sqrt(dx * dx + dy * dy), q = Math.exp(-d * d / 2600) * ta; z -= q * 15; x -= dx * q * .1; y -= dy * q * .1; z += Math.sin(d / 17 - tt * 22) * Math.exp(-d / 85 - tt / .22) * 2.6 * ease(0, .08, tt) * (1 - ease(TAP - .3, TAP, tt)) * Math.min(1, b * 6); }
+      P[o] = x; P[o + 1] = y; P[o + 2] = z;
+    }
+  }
+
+  const nor = new Float32Array(N * 3);
+  function draw() {
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      const l = at(Math.max(0, i - 1), j), r = at(Math.min(NX, i + 1), j), u = at(i, Math.max(0, j - 1)), d = at(i, Math.min(NY, j + 1)), o = at(i, j);
+      const ax = P[r] - P[l], ay = P[r + 1] - P[l + 1], az = P[r + 2] - P[l + 2], bx = P[d] - P[u], by = P[d + 1] - P[u + 1], bz = P[d + 2] - P[u + 2];
+      nor[o] = ay * bz - az * by; nor[o + 1] = az * bx - ax * bz; nor[o + 2] = Math.max(.001, ax * by - ay * bx);
+    }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(gl.getUniformLocation(prog, "size"), W, H); gl.uniform1f(gl.getUniformLocation(prog, "m"), M); gl.uniform1f(gl.getUniformLocation(prog, "d"), dpr); gl.uniform1f(gl.getUniformLocation(prog, "a"), document.documentElement.getAttribute("data-theme") === "dark" ? 1 : .55);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufN); gl.bufferData(gl.ARRAY_BUFFER, nor, gl.DYNAMIC_DRAW);
+    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+  }
+  function stop() { clearTimeout(guard); cancelAnimationFrame(raf); raf = 0; mode = ""; card.classList.remove("cc-hide"); cv.classList.remove("on"); }
+  function frame(now) {
+    const d = Math.min(.034, (now - last) / 1000); last = now; t += d; tt += d;   // 手機掉格時動畫變慢、不跳格
+    if ((mode !== "drop" || t >= END) && tt >= TAP) return stop();
+    shape(); draw(); raf = requestAnimationFrame(frame);
+  }
+  function start(kind, x, y) {
+    try {
+      if (!gl && !setup()) return stop();
+      const going = mode !== ""; if (!going || kind === "drop") layout();
+      paint();
+      if (kind === "drop") { mode = kind; t = 0; tt = 9; } else { if (!going) { mode = kind; t = END; } tt = 0; tx = x; ty = y; }
+      card.classList.add("cc-hide"); cv.classList.add("on"); shape(); draw();
+      clearTimeout(guard); guard = setTimeout(stop, 7000);   // 動畫卡住也一定會換回月曆
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    } catch (e) { console.warn("cloth", e); stop(); }
+  }
+  let month = "", sel = "", tap = null;
+  card.addEventListener("pointerdown", e => { const b = panel.getBoundingClientRect(); tap = [e.clientX - b.left, e.clientY - b.top]; }, true);
+  return {
+    sync(m, s) {                                   // 每次重畫月曆後呼叫：換月→整片垂下；選日期→從點的地方起波紋
+      const was = [month, sel]; month = m; sel = s;
+      if (calm || !seen) return;
+      if (was[0] !== m) start("drop"); else if (was[1] !== s) start("tap", ...(tap || [W / 2, H / 2])); else if (mode) paint();
+    },
+    watch() {
+      if (calm || !window.IntersectionObserver || !window.WebGLRenderingContext) { seen = true; return; }
+      card.classList.add("cc-hide");
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); seen = true; start("drop"); } }, { threshold: .3 });
+      io.observe(card);
+    },
+    test(kind, sec, x, y) { seen = true; start(kind, x, y); clearTimeout(guard); cancelAnimationFrame(raf); raf = 0; if (kind === "drop") t = sec; else tt = sec; shape(); draw(); let m = 0; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const o = at(i, j); m = Math.max(m, Math.abs(P[o] - W * i / NX), Math.abs(P[o + 1] - H * j / NY), Math.abs(P[o + 2])); } return m; },
+    stop
+  };
+})();
+
 function renderCalendar(){
   const grid = document.getElementById("calDaysGrid");
   const monthTitle = document.getElementById("calMonthTitle");
@@ -1353,7 +1529,8 @@ function renderCalendar(){
 
   for (let i = 0; i < firstDay; i++) {
     const blank = document.createElement("div");
-    blank.className = "cal-cell disabled";
+    blank.className = "cal-cell disabled out";
+    blank.innerHTML = `<span class="cc-chip">${new Date(y, m, i - firstDay + 1).getDate()}</span>`;
     grid.appendChild(blank);
   }
 
@@ -1372,7 +1549,10 @@ function renderCalendar(){
 
     const evKey = `${y}/${mm}/${dd}`;
     const hasEv = Array.isArray(activeEvents[evKey]) && activeEvents[evKey].length > 0;
-    cell.innerHTML = `<span>${d}</span>${showPressure ? '<span class="cell-dot"></span>' : ''}${hasEv ? '<span class="ev-mark"></span>' : ''}`;
+    const wd = (firstDay + d - 1) % 7, rs = calStartDate, re = calEndDate || calStartDate;
+    const inRange = rs && re > rs && dateStr >= rs && dateStr <= re;
+    const band = inRange ? `<i class="cc-band${dateStr === rs || wd === 0 || d === 1 ? " l" : ""}${dateStr === re || wd === 6 || d === totalDays ? " r" : ""}"></i>` : "";
+    cell.innerHTML = `${band}<span class="cc-chip">${d}</span><span class="cc-marks">${showPressure ? '<span class="cell-dot"></span>' : ''}${hasEv ? '<span class="ev-mark"></span>' : ''}</span>`;
     if (hasEv) cell.title = activeEvents[evKey].map(e => e.t).join("、");
 
     if (dateStr < todayStr) {
@@ -1386,8 +1566,19 @@ function renderCalendar(){
     }
     grid.appendChild(cell);
   }
+  for (let i = firstDay + totalDays, n = 1; i < 42; i++, n++) {   // 固定 6 列，換月時高度不跳
+    const blank = document.createElement("div");
+    blank.className = "cal-cell disabled out";
+    blank.innerHTML = `<span class="cc-chip">${n}</span>`;
+    grid.appendChild(blank);
+  }
+  const zhHead = currentLang === "zh", wk = zhHead ? "日一二三四五六" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const hd = k => { const p = k.split("-").map(Number), w = wk[new Date(p[0], p[1] - 1, p[2]).getDay()]; return `${p[1]}/${p[2]}` + (zhHead ? `（${w}）` : ` ${w}`); };
+  document.getElementById("ccHead").classList.toggle("empty", !calStartDate);
+  document.getElementById("ccRange").textContent = !calStartDate ? (zhHead ? "選擇取機日與歸還日" : "Choose pickup and return dates") : calEndDate ? `${hd(calStartDate)} – ${hd(calEndDate)}` : `${hd(calStartDate)} – ${zhHead ? "再選歸還日" : "choose return date"}`;
   renderMonthEvents(y, m);
   updateCalendarSummary();
+  ClothCal.sync(`${y}-${m}`, calStartDate + "~" + calEndDate);
 }
 
 // 當月大型活動清單（同場館同名稱的連續日期合併成一行；選到的起訖日內的活動標紫色）
@@ -1753,6 +1944,8 @@ function setupPriceRowInteractions(){
     });
   });
 }
+
+ClothCal.watch();
 
 async function init(){
   try{
