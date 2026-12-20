@@ -634,9 +634,9 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 /* 2026-11-09 使用者：價目表上方提醒提早預定（淡黃＋香檳金） */
 .book-early{margin:4px 0 14px;padding:10px 12px;background:var(--accent-blue-bg);border:1px solid var(--accent-blue-border);border-left:2px solid var(--gold);color:var(--text-main);font-size:13.5px;line-height:1.6;border-radius:2px}
 /* 布料月曆（2026-12-21 #橘方）：永遠展開；進畫面與換月時像布一樣垂下再攤平。自己寫的，沒有用別人的程式碼 */
-/* 2026-12-21 #橘方 等26 選 C：活動線紫→桃紅（--ev 一般底、--ev-on 選取的日期底色相反） */
-:root { --ev:#c02668; --ev-on:#ff8fbd; --cc-top:#ffffff; --cc-a:#fdfcfa; --cc-b:#f3f1ec; --cc-line:#dcd9d1; --cc-ink:#16171a; --cc-dim:#8b8a85; --cc-chip:#17181b; --cc-chip-ink:#ffffff; --cc-band:#e4e1d8; --cc-halftone:rgba(255,255,255,.16); }
-[data-theme="dark"] { --ev:#ff8fbd; --ev-on:#c02668; --cc-top:#131312; --cc-a:#23221f; --cc-b:#191917; --cc-line:#34332f; --cc-ink:#f1efe9; --cc-dim:#85837c; --cc-chip:#efede7; --cc-chip-ink:#151513; --cc-band:#36342f; --cc-halftone:rgba(0,0,0,.2); }
+/* 2026-12-21 #橘方 等26 改選 A：活動線用天空藍（--ev 一般底、--ev-on 選取的日期底色相反） */
+:root { --ev:#1767b5; --ev-on:#6fc3ff; --cc-top:#ffffff; --cc-a:#fdfcfa; --cc-b:#f3f1ec; --cc-line:#dcd9d1; --cc-ink:#16171a; --cc-dim:#8b8a85; --cc-chip:#17181b; --cc-chip-ink:#ffffff; --cc-band:#e4e1d8; --cc-halftone:rgba(255,255,255,.16); }
+[data-theme="dark"] { --ev:#6fc3ff; --ev-on:#1767b5; --cc-top:#131312; --cc-a:#23221f; --cc-b:#191917; --cc-line:#34332f; --cc-ink:#f1efe9; --cc-dim:#85837c; --cc-chip:#efede7; --cc-chip-ink:#151513; --cc-band:#36342f; --cc-halftone:rgba(0,0,0,.2); }
 .cc-card { position: relative; margin-bottom: 2px; -webkit-tap-highlight-color: transparent; }
 .cc-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; background: var(--cc-top); border: 1px solid var(--cc-line); border-radius: 12px 12px 0 0; color: var(--cc-ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cc-head svg { width: 17px; height: 17px; flex: none; opacity: .75; }
@@ -663,7 +663,7 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 .today .cc-chip { font-weight: 800; }
 .cc-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; gap: 3px; justify-content: center; align-items: center; }
 .cc-card .cell-dot { width: 5px; height: 5px; margin: 0; }
-.cc-card .ev-mark { width: 9px; height: 2px; margin: 0; }
+.cc-card .ev-mark { width: 9px; height: 3px; margin: 0; }
 .cc-card .cal-cell.range-start .ev-mark, .cc-card .cal-cell.range-end .ev-mark { background: var(--ev-on); }
 .cc-card .p-yellow.range-start .cell-dot, .cc-card .p-yellow.range-end .cell-dot { background-color: #f59e0b !important; }
 .cc-card .p-red.range-start .cell-dot, .cc-card .p-red.range-end .cell-dot { background-color: #ef4444 !important; }
@@ -1267,7 +1267,7 @@ const ja = { ...en,
   cloudTitle: "元画質クラウドバックアップ", cloudDesc: "ご自身での書き出し不要、元画質のままダウンロード ｜ 保存期間 14 日間", depCloudText: IS_FIR ? "店頭で元画質のままアップロードします" : "返却後に元画質のままアップロードします",
   hlTitle: "ハイライト動画編集（当日夜にお渡し）", hlPrice: '<del style="opacity:.55;font-weight:500;font-size:.8em">NT$ 800</del> NT$ 500 から', hlDesc: "1 分 <del>800</del> 500 ｜ 2 分 <del>1,400</del> 700 ｜ 3 分 <del>1,800</del> 800（お試し価格 2026/12/31 まで）", hlDep: "返却時に追加可能。当日夜に LINE でリンクをお送りします",
   depositRuleTip: "<strong>デポジット（保証金）：</strong>スマホとテレコンを一緒に借りる場合は、スマホのデポジットのみです（コンビニ配送 NT$ 30,000 / " + (IS_FIR ? "店頭受取" : "対面受取") + " NT$ 3,000＋身分証の原本）。テレコン分は加算されません。",
-  formTitle: "機材とレンタル日を選ぶ", modelLabel: "レンタル機種", lensLabel: "テレコンバーター（オプション）", inquiryButton: "機材と日程を問い合わせる", inquiryNotice: "<strong>お問い合わせだけでは機材は確保されません。空きはスタッフが確認します。</strong><br>送信後は LINE でスタッフとご確認ください。お名前・電話番号・受取方法はチャットでお知らせいただければ、このページに戻る必要はありません。空きと料金はスタッフの確認により確定します。", faqLinkText: "よくある質問 Q&A（中国語）>",
+  formTitle: "機材とレンタル日を選ぶ", modelLabel: "レンタル機種", lensLabel: "テレコンバーター（オプション）", inquiryButton: "機材と日程を問い合わせる", inquiryNotice: "<strong>お問い合わせだけでは機材は確保されません。空きはスタッフが確認します。</strong><br>送信後は LINE でスタッフとご確認ください。お名前・電話番号・受取方法はチャットでお知らせいただければ、このページに戻る必要はありません。空きと料金はスタッフの確認により確定します。", faqLinkText: "よくある質問 Q&A >",
   noLens: "テレコンなし", lens200: "G2 200mm テレコンを追加（+NT$ 300／日）", lens400: "G2 Ultra 400mm テレコンを追加（+NT$ 600／日）",
   rent200_x300u: "G2 200mm + x300 Ultra 専用ケース", rent200_x500pm: "G2 200mm + x500 Pro Max 専用ケース", rent200_x200u: "G2 200mm + x200 Ultra 専用ケース", rent200_x300p: "G2 200mm + x300 Pro 専用ケース", rent400_x300u: "G2 Ultra 400mm + x300 Ultra 専用ケース", rent400_x500pm: "G2 Ultra 400mm + x500 Pro Max 専用ケース", rent400_oppo: "G2 Ultra 400mm + Find X9 Ultra 専用ケース",
   lensTipClarification: "<strong>テレコンについて：</strong>スマホ本体のズーム倍率は同じですが、テレコンを付けると遠くの細部がよりはっきり写ります。背景や手前がぼけやすくなるため、防護ネットも目立ちにくくなります。",
@@ -1291,7 +1291,7 @@ const ko = { ...en,
   cloudTitle: "원본 화질 클라우드 백업", cloudDesc: "직접 옮길 필요 없이 원본 화질로 다운로드 ｜ 14일간 보관", depCloudText: IS_FIR ? "매장에서 원본 화질로 업로드해 드립니다" : "반납 후 원본 화질로 업로드해 드립니다",
   hlTitle: "하이라이트 영상 편집 (당일 밤 전달)", hlPrice: '<del style="opacity:.55;font-weight:500;font-size:.8em">NT$ 800</del> NT$ 500부터', hlDesc: "1분 <del>800</del> 500 ｜ 2분 <del>1,400</del> 700 ｜ 3분 <del>1,800</del> 800 (체험가 2026/12/31까지)", hlDep: "반납할 때 추가 가능, 당일 밤 LINE으로 링크를 보내 드립니다",
   depositRuleTip: "<strong>보증금 안내:</strong> 휴대폰과 텔레컨버터를 함께 빌리면 휴대폰 보증금만 적용됩니다 (편의점 배송 NT$ 30,000 / " + (IS_FIR ? "매장 수령" : "현장 수령") + " NT$ 3,000 + 신분증 원본). 텔레컨버터 보증금은 추가되지 않습니다.",
-  formTitle: "장비와 대여 날짜 선택", modelLabel: "대여 기종", lensLabel: "텔레컨버터 (선택)", inquiryButton: "장비·날짜 문의 보내기", inquiryNotice: "<strong>문의만으로는 장비가 예약되지 않습니다. 대여 가능 여부는 직원이 확인합니다.</strong><br>보낸 뒤 LINE에서 직원과 확인해 주세요. 이름, 전화번호, 수령 방법은 채팅으로 알려 주시면 되고 이 페이지로 돌아올 필요는 없습니다. 대여 가능 여부와 요금은 직원 확인 기준입니다.", faqLinkText: "자주 묻는 질문 Q&A (중국어) >",
+  formTitle: "장비와 대여 날짜 선택", modelLabel: "대여 기종", lensLabel: "텔레컨버터 (선택)", inquiryButton: "장비·날짜 문의 보내기", inquiryNotice: "<strong>문의만으로는 장비가 예약되지 않습니다. 대여 가능 여부는 직원이 확인합니다.</strong><br>보낸 뒤 LINE에서 직원과 확인해 주세요. 이름, 전화번호, 수령 방법은 채팅으로 알려 주시면 되고 이 페이지로 돌아올 필요는 없습니다. 대여 가능 여부와 요금은 직원 확인 기준입니다.", faqLinkText: "자주 묻는 질문 Q&A >",
   noLens: "텔레컨버터 없음", lens200: "G2 200mm 텔레컨버터 추가 (+NT$ 300/일)", lens400: "G2 Ultra 400mm 텔레컨버터 추가 (+NT$ 600/일)",
   rent200_x300u: "G2 200mm + x300 Ultra 전용 케이스", rent200_x500pm: "G2 200mm + x500 Pro Max 전용 케이스", rent200_x200u: "G2 200mm + x200 Ultra 전용 케이스", rent200_x300p: "G2 200mm + x300 Pro 전용 케이스", rent400_x300u: "G2 Ultra 400mm + x300 Ultra 전용 케이스", rent400_x500pm: "G2 Ultra 400mm + x500 Pro Max 전용 케이스", rent400_oppo: "G2 Ultra 400mm + Find X9 Ultra 전용 케이스",
   lensTipClarification: "<strong>텔레컨버터 안내:</strong> 휴대폰 자체 줌 배율은 같지만, 텔레컨버터를 달면 먼 거리의 디테일이 훨씬 선명해집니다. 심도가 얕아져 앞쪽 안전망도 덜 보입니다.",
