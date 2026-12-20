@@ -2,13 +2,12 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<script>/* 2026-11-09 LINE 歡迎訊息 B／C 用同一個 LIFF 半版開：?p=faq／?p=flow 直接轉到常見問題／租借流程（LIFF 會把參數包在 liff.state） */(function(){try{var q=new URLSearchParams(location.search),p=q.get("p"),st=q.get("liff.state");if(!p&&st){p=new URLSearchParams(st.replace(/^[^?]*\?/,"")).get("p")}var go={faq:"/faq.html",flow:"/rental_process.html",map:"/map.html?v=20261111b"}[p];/* 2026-12-10 #橘方 推薦回饋：?p=ref&r=碼 → 推薦頁（要在 LIFF 端點 /order/ 底下） */if(p==="ref"){var rr=q.get("r");if(!rr&&st){rr=new URLSearchParams(st.replace(/^[^?]*\?/,"")).get("r")}go=/^[A-Za-z0-9]{8}$/.test(rr||"")?"/order/ref/?r="+rr:go}/* 2026-12-11 #橘方 圖文選單「推薦好友」：?p=me → 我的推薦頁 */if(p==="me")go="/order/ref/me/";if(go)location.replace(go)}catch(e){}})();</script>
+<script>/* 2026-11-09 LINE 歡迎訊息 B／C 用同一個 LIFF 半版開：?p=faq／?p=flow 直接轉到常見問題／租借流程（LIFF 會把參數包在 liff.state） */(function(){try{var q=new URLSearchParams(location.search),p=q.get("p"),st=q.get("liff.state");if(!p&&st){p=new URLSearchParams(st.replace(/^[^?]*\?/,"")).get("p")}var go={faq:"/faq.html",flow:"/rental_process.html",map:"/map.html?v=20261111b"}[p];/* 2026-12-10 #橘方 推薦回饋：?p=ref&r=碼 → 推薦頁 */if(p==="ref"){var rr=q.get("r");if(!rr&&st){rr=new URLSearchParams(st.replace(/^[^?]*\?/,"")).get("r")}go=/^[A-Za-z0-9]{8}$/.test(rr||"")?"/order/ref/?r="+rr:go}/* 圖文選單「推薦好友」：?p=me */if(p==="me")go="/order/ref/me/";/* 2026-11-11 歡迎卡成效：網址帶 wt（客人代碼）就送一筆開啟紀錄（不擋畫面） */try{var wt=q.get("wt");if(!wt&&st){wt=new URLSearchParams(st.replace(/^[^?]*\?/,"")).get("wt")}var lf=/^\/order/.test(location.pathname);/* LINE 版（/order/）照舊不送這兩種紀錄 */if(!lf&&wt&&/^[0-9a-f]{16}$/.test(wt)&&navigator.sendBeacon){navigator.sendBeacon("https://admin.24932067.xyz/api/welcome/t?b=1&k="+({map:"map",flow:"flow"}[p]||"price")+"&t="+wt)}/* 2026-11-11 圖文選單連結帶 src=menu：匿名記一次 */var sm=q.get("src");if(!sm&&st){sm=new URLSearchParams(st.replace(/^[^?]*\?/,"")).get("src")}if(!lf&&(sm==="menu"||sm==="rm")&&!wt&&navigator.sendBeacon){navigator.sendBeacon("https://admin.24932067.xyz/api/welcome/t?b=1&s=menu&k="+({map:"map",flow:"flow"}[p]||"price"))}}catch(e){}if(go)location.replace(go)}catch(e){}})();</script>
 <script>/* 載入前先套深色，避免先閃白（2026-10-27） */(function(){try{var s=localStorage.getItem("fir-theme");if(s==="dark"||(!s&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}})();</script>
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>器材租賃價目與檔期詢問</title>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&family=Oswald:wght@500;600&display=swap">
 <style>
 :root {
   /* 淺色模式變數（2026-10-26 與門市控制台統一：中性灰＋單一藍色重點） */
@@ -52,11 +51,12 @@
   --danger-text: #fca5a5;
 }
 
-/* 2026-10-28 審查12：拿掉全域字型與全域 transition，字型由 body 繼承 */
 * { 
   -webkit-text-size-adjust: 100%; 
   text-size-adjust: 100%; 
   box-sizing: border-box; 
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; 
 }
 
 html, body {
@@ -104,6 +104,17 @@ body {
 }
 .lang-pill-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
 .lang-pill-btn:active { transform: scale(0.94); }
+/* 2026-12-21 #橘方：語言選單（同官網的地球選單） */
+.lang-pick { position: relative; }
+.lang-pick .lang-pill-btn { display: inline-flex; align-items: center; gap: 6px; }
+.lang-pick .lang-pill-btn svg { width: 15px; height: 15px; }
+.lang-pick .lang-pill-btn svg.chev { width: 12px; height: 12px; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 18; min-width: 150px; padding: 5px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.2); display: none; }
+.lang-pick.open .lang-menu { display: block; }
+.lang-menu button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 7px; background: none; color: var(--text-main); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.lang-menu button:hover, .lang-menu button:focus-visible { background: var(--panel-bg); outline: none; }
+.lang-menu button[aria-current="true"] { color: var(--accent-blue); font-weight: 700; }
+.lang-menu button[aria-current="true"]::after { content: "✓"; }
 
 .theme-morph-btn {
   background: var(--card-bg);
@@ -176,7 +187,7 @@ body {
 
 .price-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .product-name { font-size: 14px; font-weight: 700; color: var(--text-main); letter-spacing: 0.3px; white-space: nowrap; }
-.product-name .name-sub { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-top: 1px; }   /* 2026-11-09 使用者：Luna Ultra 名稱換行 */
+.product-name .name-sub { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-top: 1px; }   /* 2026-11-09 使用者：Luna Ultra 名稱換行，標準套裝放第二行 */
 .price-main { font-size: 15px; font-weight: 800; color: var(--text-main); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .price-main small { font-size: 11px; font-weight: 500; color: var(--text-light); margin-left: 2px; }
 .product-desc { color: var(--text-muted); font-size: 11.5px; line-height: 1.6; }
@@ -318,6 +329,21 @@ select:focus, input[type="text"]:focus { border-color: var(--accent-blue); box-s
   border-radius: 0; 
   font-weight: 700; 
 }
+/* 活動標記（2026-11-18）：日期下方細線＋月曆下方當月活動清單；只列名稱，不代表檔期 */
+.ev-mark { width: 12px; height: 2px; border-radius: 1px; margin-top: 2px; background: #8b5cf6; }
+.cal-cell.disabled .ev-mark { display: none; }
+.cal-cell.range-start .ev-mark, .cal-cell.range-end .ev-mark { background: #ffffff; }
+.cal-events { margin-top: 10px; font-size: 12px; line-height: 1.55; color: var(--text-main); }
+.cal-events:empty { display: none; }
+.cal-events-title { font-size: 11.5px; font-weight: 700; color: var(--text-light); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.cal-events-title::before { content: ""; width: 12px; height: 2px; border-radius: 1px; background: #8b5cf6; }
+.cal-events ul { margin: 0; padding: 0; list-style: none; }
+.cal-events li { padding: 3px 0; border-top: 1px dashed var(--border-color); }
+.cal-events li:first-child { border-top: 0; }
+.cal-events li.sel { color: #8b5cf6; font-weight: 700; }
+.cal-events .ev-d { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 6px; }
+.cal-events .ev-v { color: var(--text-light); }
+.cal-events-note { margin-top: 4px; font-size: 11px; color: var(--text-light); }
 .cal-cell.range-start .cell-dot, 
 .cal-cell.range-end .cell-dot { 
   background-color: #ffffff !important; 
@@ -529,6 +555,17 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 /* 備用複製抽屜 */
 .fallback { display: none; position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 18px 14px max(18px, env(safe-area-inset-bottom)); background: var(--card-bg); border-top: 1px solid var(--border-dark); border-radius: 12px 12px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); }
 .fallback.show { display: block; }
+/* 2026-12-21 #橘方：詢問視窗加關閉鈕；點視窗外面或按 Esc 也能關；電腦版改成置中小視窗 */
+.fb-mask { display: none; position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.5); cursor: pointer; }
+.fb-mask.show { display: block; }
+.fallback { max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; }
+.fallback h2 { padding-right: 44px; }
+.fb-close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; }
+.fb-close:hover { background: var(--panel-bg); color: var(--text-main); }
+.fb-close svg { width: 20px; height: 20px; }
+@media (min-width: 700px) {
+  .fallback { left: 50%; right: auto; top: 50%; bottom: auto; width: 560px; max-width: calc(100vw - 48px); transform: translate(-50%, -50%); padding: 22px; border: 1px solid var(--border-color); border-radius: 12px; }
+}
 .fallback h2 { margin: 0 0 6px; font-size: 16px; color: var(--text-main); }
 .fallback p { color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
 textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; resize: none; font-size: 13px; }
@@ -574,113 +611,57 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 .link-button.secondary,[data-theme="dark"] .link-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 .btn-inquiry,[data-theme="dark"] .btn-inquiry,.btn-submit,[data-theme="dark"] .btn-submit{background:var(--ink);color:var(--on-ink)}
 .fb-open{background:var(--line-green)}
+/* 2026-12-18 #橘方：詢問按鈕加「右側圓形箭頭」（Studio X 風）：滑過只放大圓圈、箭頭保持置中（12/21 #橘方：原本往右推看起來歪）；手機按下箭頭往右彈一下 */
+.btn-inquiry{position:relative;display:flex;align-items:center;justify-content:center;padding:11px 52px}
+.btn-inquiry::before{content:"";position:absolute;right:8px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--on-ink);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.btn-inquiry::after{content:"";position:absolute;right:16px;top:50%;width:16px;height:16px;margin-top:-8px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){.btn-inquiry:hover{opacity:1}.btn-inquiry:hover::before{transform:scale(1.1)}}
+.btn-inquiry:active::after{animation:inqNudge .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes inqNudge{40%{transform:translateX(6px)}100%{transform:translateX(0)}}
+.btn-inquiry:disabled::before,.btn-inquiry:disabled::after{opacity:.5}
+@media (prefers-reduced-motion:reduce){.btn-inquiry::before,.btn-inquiry::after{transition:none;animation:none!important;transform:none!important}}
 .price-main,.price-tier{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .toast-capsule{border-radius:6px}
 .step-number,.step-num{font-family:var(--mono)}
 /* 審查第 1 輪：深色模式的分隔線不要全亮；手機 hover 不黏住 */
 [data-theme="dark"] .header{border-bottom-color:#5d5f66}
 .lang-pill-btn,.theme-morph-btn{border-radius:6px}
-/* ===== 2026-10-28 與 ssystem089.com 同風格「場刊票根・暖白＋香檳金」：宋體標題、黑體內文、Oswald 價格；方角按鈕；不用藍字 ===== */
-:root{--bg-color:#F7F4EE;--card-bg:#FFFFFF;--panel-bg:#EFEAE0;--sub-card-bg:#FAF7F1;--text-main:#16140F;--text-muted:#4B463C;--text-light:#6A6458;
-  --border-color:#DDD6C8;--border-dark:#16140F;--accent-blue:#7A5C17;--accent-blue-bg:#F3EBD8;--accent-blue-border:#D9C394;--toast-bg:#16140F;--toast-text:#F7F4EE;
-  --ink:#16140F;--on-ink:#F7F4EE;--gold:#9A7623;--font-head:"Noto Serif TC","Songti TC",serif;--font-body:"Noto Sans TC",-apple-system,"PingFang TC",sans-serif;--font-num:"Oswald","Noto Sans TC",sans-serif;--mono:var(--font-num)}
-[data-theme="dark"]{--bg-color:#0B0B0C;--card-bg:#141415;--panel-bg:#1C1B1A;--sub-card-bg:#1C1B1A;--text-main:#F5F1E8;--text-muted:#BDB6A8;--text-light:#A8A296;
-  --border-color:#2C2A26;--border-dark:#C9A24A;--accent-blue:#D9B864;--accent-blue-bg:rgba(201,162,74,.12);--accent-blue-border:rgba(201,162,74,.45);--toast-bg:#F5F1E8;--toast-text:#0B0B0C;
-  --ink:#F5F1E8;--on-ink:#0B0B0C;--gold:#C9A24A}
-body{font-family:var(--font-body)}
-h1,h2,h3,.title,.section-title,.card-title,.product-name{font-family:var(--font-head);letter-spacing:0}
-.header{border-bottom-color:var(--gold)}
-[data-theme="dark"] .header{border-bottom-color:#C9A24A55}
-.price-main,.price-tier,.price-main *{font-family:var(--font-num);letter-spacing:0}
-.step-number,.step-num{font-family:var(--font-num);color:var(--gold)}
-.card,.faq-list,.notice,.call-notice,.fb-line,.price-row{border-radius:2px}
-.chip,.tab,.lang-pill-btn,.theme-morph-btn{border-radius:2px}
-button,.action-button,.link-button,.btn-inquiry,.btn-submit,.fb-open{border-radius:2px;box-shadow:none;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,opacity .12s ease}
-button:active,.action-button:active,.link-button:active{transform:scale(.97)}
-.fb-open{background:#047A35}
-a{text-decoration-color:var(--gold);text-underline-offset:4px;-webkit-tap-highlight-color:transparent}
-@media (prefers-reduced-motion:reduce){button,.action-button,.link-button{transition:none}button:active{transform:none}}
-/* 2026-10-28 使用者：取機～歸還摘要框拿掉藍底藍框，改票根虛線 */
-.cal-summary,[data-theme="dark"] .cal-summary{background:transparent;border:1px dashed var(--border-color);border-radius:2px}
-.cal-summary-lbl{color:var(--gold)}
-/* ===== 2026-10-28 審查12：價目每日價、步驟進度、字級、月曆、備援抽屜、動態 ===== */
-/* 字級與字型繼承 */
-input,select,textarea,button{font:inherit}
-select,input[type="text"],textarea{font-size:16px}
-label,.time-pill-label{font-size:14px;line-height:1.6}
-.product-desc,.device-note,.notice-box,.lens-tip-box,.delivery-notice,.calendar-guide-box,.calendar-guide-item,.calendar-guide-note,.pressure-alert,.saved-box,.fallback p,.switch-cta-desc,.store,.product-deposit,.fb-line-text{font-size:14px;line-height:1.6}
-.header .store{font-size:12px;line-height:1.6}   /* 2026-11-09 使用者：三頁上方資訊字級統一（同租借流程、常見問題） */
-.section-title{font-size:14px;letter-spacing:.06em}
-.calendar-guide-title{font-size:14px}
-.cal-title{font-size:15px}
-.cal-weekdays{font-size:13px}
-.time-pill{font-size:15px;min-height:44px}
-.lang-pill-btn{width:auto;min-width:44px;font-size:13px;min-height:36px;transition:border-color .15s ease,color .15s ease}
-textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offset:0}
-.theme-morph-btn{width:36px;height:36px;min-height:36px}
-.cal-summary-val{color:var(--text-main)}
-[data-theme="dark"] .cal-summary-val{color:var(--text-main)}
-.cal-summary-lbl{font-size:13px}
-/* 1. 價目：每日價＋適用天數，長機名可換行 */
-.price-row-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px}
-.product-name{white-space:normal;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
-.price-main{font-size:17px;line-height:1.3}
-.price-main small{font-size:13px;margin-left:1px}
-.price-apply{display:block;margin-top:2px;font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--text-light);letter-spacing:0}
-.price-tier{text-align:right;font-size:14px;line-height:1.6;color:var(--text-main);font-weight:500}   /* 2026-10-29 使用者：多日折讓靠右 */
-.name-line{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px;min-width:0}
-.product-lens{font-family:var(--font-body);font-size:12.5px;font-weight:500;color:var(--text-light);white-space:nowrap}
-@media (min-width:521px){.product-lens::before{content:"｜";margin-right:6px;opacity:.6}}   /* 2026-10-29 使用者：增距鏡支援放型號右邊；手機寬度不夠時換到型號下一行、不加分隔線 */
-.price-tier .t{display:inline-block;white-space:nowrap}
-.price-tier .t + .t{margin-left:14px}   /* 兩段多日價各自不斷行 */
-.price-tier,.price-tier *{font-family:var(--font-body)}
-.price-more{display:none}
-@media (max-width:600px){
-  .price-card.collapsed .price-row:nth-child(n+4){display:none}
-  .price-more{display:block;width:100%;margin:6px 0 2px;min-height:44px;background:transparent;border:1px solid var(--border-color);color:var(--text-main);font-size:14px;font-weight:700}
-}
-/* 2. 步驟進度：跟著填寫前進 */
-.stepper{list-style:none;margin:14px 0 18px;padding:10px 12px;border-radius:2px}
-.step{font-size:13px}
-.step-num{width:auto;min-width:28px;height:24px;padding:0 4px;border-radius:2px;font-size:13px;background:transparent}
-.step.active .step-num,[data-theme="dark"] .step.active .step-num{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-.step.done .step-num{border-color:var(--gold);color:var(--gold)}
-.step.done span{color:var(--text-muted)}
-.step-line{flex:.3;list-style:none}
-.form-step{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border-color);font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--text-main)}
-.saved-box + .form-step{margin-top:2px}
-.form-step-num{font-family:var(--font-num);font-size:15px;color:var(--gold);letter-spacing:0}
-/* 4. 月曆：取消左右內距、格子 ≥44px、起訖日實色、熱門日金線 */
-.calendar-box{padding:12px 0 0;background:transparent;border:0;border-radius:0}
-.cal-hint{margin:0 0 10px;padding:8px 10px;border-left:2px solid var(--gold);background:var(--panel-bg);font-size:15px;font-weight:700;line-height:1.5;color:var(--text-main)}
-.cal-btn{width:44px;height:44px;min-height:44px;border-radius:2px}
-.cal-grid{gap:2px;row-gap:3px}
-.cal-cell{height:46px;font-size:15px;border-radius:2px}
-.cal-cell.today{border:1px solid var(--gold)!important}
-.cal-cell.p-yellow,.cal-cell.p-red{background:transparent;color:var(--text-main)}
-.cell-dot,.cal-cell.p-yellow .cell-dot,.cal-cell.p-red .cell-dot{width:16px;height:2px;border-radius:0;margin-top:3px;background-color:var(--gold)}
-.cal-cell.p-red .cell-dot{height:3px}
-.cal-cell.range-start,.cal-cell.range-end,[data-theme="dark"] .cal-cell.range-start,[data-theme="dark"] .cal-cell.range-end{background:var(--ink)!important;color:var(--on-ink)!important;border-color:var(--ink)!important}
-.cal-cell.range-start .cell-dot,.cal-cell.range-end .cell-dot{background-color:var(--on-ink)!important}
-.cal-cell.range-mid{background:var(--accent-blue-bg)!important;color:var(--text-main)!important}
-.cal-legend{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;line-height:1.5;color:var(--text-light)}
-.cal-legend-mark{flex:none;width:16px;height:2px;background:var(--gold)}
-.alert-yellow,.alert-red,[data-theme="dark"] .alert-yellow,[data-theme="dark"] .alert-red{background:transparent;border:0;border-left:2px solid var(--gold);border-radius:0;color:var(--text-main);text-align:left}
-.time-pill.active,[data-theme="dark"] .time-pill.active{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-/* 11. 備援抽屜：高度上限、自身捲動、操作列黏底 */
-.fallback{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));border-radius:2px 2px 0 0}
-.fallback textarea{height:auto;font-size:16px;line-height:1.5}
-.fallback .sheet-buttons{position:sticky;bottom:0;margin-top:10px;padding:10px 0 0;background:var(--card-bg)}
-@media (min-width:601px){.fallback textarea{min-height:160px}}
-/* 12. 動態：狀態回饋 ≤0.18 秒 */
-.sun-core,.mask-cutout{transition-duration:.18s}
-.sun-rays{transition:transform .18s ease,opacity .18s ease}
-.toast-capsule{transition:opacity .18s ease,transform .18s ease,visibility .18s}
-.calendar-guide-box,.time-pill,.link-btn,.saved-close-x{transition-duration:.15s}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 /* 2026-11-09 使用者：價目表上方提醒提早預定（淡黃＋香檳金） */
 .book-early{margin:4px 0 14px;padding:10px 12px;background:var(--accent-blue-bg);border:1px solid var(--accent-blue-border);border-left:2px solid var(--gold);color:var(--text-main);font-size:13.5px;line-height:1.6;border-radius:2px}
+/* 布料月曆（2026-12-21 #橘方）：永遠展開；進畫面與換月時像布一樣垂下再攤平。自己寫的，沒有用別人的程式碼 */
+:root { --cc-top:#ffffff; --cc-a:#fdfcfa; --cc-b:#f3f1ec; --cc-line:#dcd9d1; --cc-ink:#16171a; --cc-dim:#8b8a85; --cc-chip:#17181b; --cc-chip-ink:#ffffff; --cc-band:#e4e1d8; --cc-halftone:rgba(255,255,255,.16); }
+[data-theme="dark"] { --cc-top:#131312; --cc-a:#23221f; --cc-b:#191917; --cc-line:#34332f; --cc-ink:#f1efe9; --cc-dim:#85837c; --cc-chip:#efede7; --cc-chip-ink:#151513; --cc-band:#36342f; --cc-halftone:rgba(0,0,0,.2); }
+.cc-card { position: relative; margin-bottom: 2px; -webkit-tap-highlight-color: transparent; }
+.cc-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; background: var(--cc-top); border: 1px solid var(--cc-line); border-radius: 12px 12px 0 0; color: var(--cc-ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cc-head svg { width: 17px; height: 17px; flex: none; opacity: .75; }
+.cc-head.empty { color: var(--cc-dim); font-weight: 500; }
+.cc-panel { position: relative; z-index: 1; padding: 12px 10px 14px; background: linear-gradient(var(--cc-a), var(--cc-b)); border: 1px solid var(--cc-line); border-top: 0; border-radius: 0 0 14px 14px; color: var(--cc-ink); }
+.cc-hide .cc-panel { opacity: 0; transition: none; }
+.cc-canvas { position: absolute; z-index: 2; pointer-events: none; display: none; }
+.cc-canvas.on { display: block; }
+.cc-card .cal-nav { margin-bottom: 6px; }
+.cc-card .cal-title { font-size: 16px; font-weight: 700; color: var(--cc-ink); }
+.cc-card .cal-btn { background: transparent; border: 0; width: 44px; height: 44px; font-size: 24px; font-weight: 400; color: var(--cc-ink); }
+.cc-card .cal-weekdays { margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--cc-dim); }
+.cc-card .cal-grid { gap: 2px 0; }
+.cc-card .cal-cell { height: 44px; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 16px; font-weight: 500; color: var(--cc-ink) !important; transition: none; }
+.cc-card .cal-cell * { transition: none; }
+.cc-card .cal-cell.disabled { color: var(--cc-dim) !important; opacity: .45; }
+.cc-card .cal-cell.out { opacity: .28; }
+.cc-band { position: absolute; top: 3px; bottom: 3px; left: 0; right: 0; background-color: var(--cc-band); }
+.cc-band.l { left: 4px; border-radius: 11px 0 0 11px; }
+.cc-band.r { right: 4px; border-radius: 0 11px 11px 0; }
+.cc-band.l.r { border-radius: 11px; }
+.cc-chip { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 11px; }
+.range-start .cc-chip, .range-end .cc-chip { background-color: var(--cc-chip); background-image: radial-gradient(var(--cc-halftone) .8px, transparent 1.1px); background-size: 3px 3px; color: var(--cc-chip-ink); font-weight: 700; }
+.today .cc-chip { font-weight: 800; }
+.cc-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; gap: 3px; justify-content: center; align-items: center; }
+.cc-card .cell-dot { width: 5px; height: 5px; margin: 0; }
+.cc-card .ev-mark { width: 9px; height: 2px; margin: 0; }
+.cc-card .cal-cell.range-start .ev-mark, .cc-card .cal-cell.range-end .ev-mark { background: #8b5cf6; }
+.cc-card .p-yellow.range-start .cell-dot, .cc-card .p-yellow.range-end .cell-dot { background-color: #f59e0b !important; }
+.cc-card .p-red.range-start .cell-dot, .cc-card .p-red.range-end .cell-dot { background-color: #ef4444 !important; }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/ss-theme-switch.css?v=2026110903">
@@ -692,7 +673,10 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
 
   <!-- 0. 頂部極簡控制列 -->
   <div class="utility-bar">
-    <button class="lang-pill-btn" id="btn-lang-toggle" onclick="toggleLanguage()">EN</button>
+    <div class="lang-pick" id="langPick">
+      <button type="button" class="lang-pill-btn" id="btn-lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="語言 Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z"/></svg><span id="langName">繁體中文</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="lang-menu" id="langMenu"><button type="button" data-lang="zh" lang="zh-TW">繁體中文</button><button type="button" data-lang="hans" lang="zh-Hans">简体中文</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="ko" lang="ko">한국어</button></div>
+    </div>
     <button class="theme-morph-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Toggle Theme">
       <svg class="sun-moon-svg" viewBox="0 0 24 24" width="18" height="18">
         <defs>
@@ -721,91 +705,96 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
     <div class="store" id="store">取還機指定地點｜台北市大安區光復南路88號1樓<br>時間 週一至週六 12:00–20:00｜額外取還日、時間以客服確認為準</div>
   </header>
 
-  <!-- 預約 3 步驟進度引導（2026-10-28 審查12：依填寫進度前進） -->
-  <ol class="stepper" id="stepper" aria-label="詢問步驟">
-    <li class="step active" id="st1">
-      <div class="step-num">01</div>
-      <span id="step1Text">設備與鏡頭</span>
-    </li>
-    <li class="step-line" aria-hidden="true"></li>
-    <li class="step" id="st2">
-      <div class="step-num">02</div>
-      <span id="step2Text">取還日期</span>
-    </li>
-    <li class="step-line" aria-hidden="true"></li>
-    <li class="step" id="st3">
-      <div class="step-num">03</div>
-      <span id="step3Text">確認送出</span>
-    </li>
-  </ol>
+  <!-- 預約 4 步驟進度引導 -->
+  <div class="stepper">
+    <div class="step active" id="st1">
+      <div class="step-num">1</div>
+      <span id="step1Text">價目與選機</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="st2">
+      <div class="step-num">2</div>
+      <span id="step2Text">送出詢問</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="st3">
+      <div class="step-num">3</div>
+      <span id="step3Text">LINE 確認</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="st4">
+      <div class="step-num">4</div>
+      <span id="step4Text">付款預訂</span>
+    </div>
+  </div>
 
   <div class="book-early" id="bookEarly">熱門場次檔期需提早預定，直接在 LINE 傳『日期＋機型』，幫你查還有沒有檔期。</div>
   <div class="section-title" id="priceTitle">租借價目表 ｜ 24H 彈性制（點選器材快速帶入）</div>
-  <section class="card price-card collapsed" id="priceCard">
+  <section class="card">
     <!-- vivo x300 Ultra -->
     <div class="price-row" data-model="vivo x300 Ultra">
       <div class="price-row-top">
-        <div class="name-line"><span class="product-name">vivo x300 Ultra</span><span class="product-lens" id="x300uLens">支援 200mm / 400mm 增距鏡配備</span></div>
-        <div class="price-main">NT$ 1,200<small class="pd">／日</small><span class="price-apply" id="d12a">租 1–2 日適用</span></div>
+        <span class="product-name">vivo x300 Ultra</span>
+        <div class="price-main">NT$ 1,200<small id="d12a">/ 1–2日</small></div>
       </div>
-      <div class="product-desc" id="x300uDesc">極致長焦收音旗艦・藍圖原色</div>
-      <div class="price-tier" id="x300uPrice"><span class="t">NT$ 1,100／日（租 3–5 日）</span><span class="t">NT$ 1,000／日（租 6 日以上）</span></div>
+      <div class="product-desc" id="x300uDesc">極致長焦收音旗艦・藍圖原色 ｜ 支援 200mm / 400mm 增距鏡配備</div>
+      <div class="price-tier" id="x300uPrice">NT$ 1,100（3–5日）｜ NT$ 1,000（6日以上）</div>
     </div>
 
     <!-- vivo x500 Pro Max -->
     <div class="price-row" data-model="vivo x500 Pro Max">
       <div class="price-row-top">
-        <div class="name-line"><span class="product-name">vivo x500 Pro Max</span><span class="product-lens" id="x500pmLens">可搭配 200mm / 400mm 增距鏡配件</span></div>
-        <div class="price-main">NT$ 1,100<small class="pd">／日</small><span class="price-apply" id="d12x">租 1–2 日適用</span></div>
+        <span class="product-name">vivo x500 Pro Max</span>
+        <div class="price-main">NT$ 1,100<small id="d12x">/ 1–2日</small></div>
       </div>
-      <div class="product-desc" id="x500pmDesc">長焦電影級專業旗艦規格</div>
-      <div class="price-tier" id="x500pmPrice"><span class="t">NT$ 1,000／日（租 3–5 日）</span><span class="t">NT$ 900／日（租 6 日以上）</span></div>
+      <div class="product-desc" id="x500pmDesc">長焦電影級專業旗艦規格 ｜ 可搭配 200mm / 400mm 增距鏡配件</div>
+      <div class="price-tier" id="x500pmPrice">NT$ 1,000（3–5日）｜ NT$ 900（6日以上）</div>
     </div>
 
     <!-- vivo x200 Ultra -->
     <div class="price-row" data-model="vivo x200 Ultra">
       <div class="price-row-top">
-        <div class="name-line"><span class="product-name">vivo x200 Ultra</span><span class="product-lens" id="x200uLens">支援 200mm 增距鏡配件</span></div>
-        <div class="price-main">NT$ 1,000<small class="pd">／日</small><span class="price-apply" id="d12b">租 1–2 日適用</span></div>
+        <span class="product-name">vivo x200 Ultra</span>
+        <div class="price-main">NT$ 1,000<small id="d12b">/ 1–2日</small></div>
       </div>
-      <div class="product-desc" id="x200uDesc">大光圈與細膩成像細節首選</div>
-      <div class="price-tier" id="x200uPrice"><span class="t">NT$ 900／日（租 3–5 日）</span><span class="t">NT$ 800／日（租 6 日以上）</span></div>
+      <div class="product-desc" id="x200uDesc">大光圈與細膩成像細節首選 ｜ 支援 200mm 增距鏡配件</div>
+      <div class="price-tier" id="x200uPrice">NT$ 900（3–5日）｜ NT$ 800（6日以上）</div>
     </div>
 
     <!-- OPPO Find X9 Ultra -->
     <div class="price-row" data-model="OPPO Find X9 Ultra">
       <div class="price-row-top">
-        <div class="name-line"><span class="product-name">OPPO Find X9 Ultra</span><span class="product-lens" id="oppoLens">支援專用增距鏡配件</span></div>
-        <div class="price-main">NT$ 1,000<small class="pd">／日</small><span class="price-apply" id="d12d">租 1–2 日適用</span></div>
+        <span class="product-name">OPPO Find X9 Ultra</span>
+        <div class="price-main">NT$ 1,000<small id="d12d">/ 1–2日</small></div>
       </div>
-      <div class="product-desc" id="oppoDesc">哈蘇影像認證，10倍原生光學變焦</div>
-      <div class="price-tier" id="oppoPrice"><span class="t">NT$ 900／日（租 3–5 日）</span><span class="t">NT$ 800／日（租 6 日以上）</span></div>
+      <div class="product-desc" id="oppoDesc">哈蘇影像認證，10倍原生光學變焦 ｜ 支援 400mm 增距鏡配件</div>
+      <div class="price-tier" id="oppoPrice">NT$ 900（3–5日）｜ NT$ 800（6日以上）</div>
     </div>
 
     <!-- vivo x300 Pro -->
     <div class="price-row" data-model="vivo x300 Pro">
       <div class="price-row-top">
-        <div class="name-line"><span class="product-name">vivo x300 Pro</span><span class="product-lens" id="x300pLens">支援 200mm 增距鏡配件</span></div>
-        <div class="price-main">NT$ 900<small class="pd">／日</small><span class="price-apply" id="d12c">租 1–2 日適用</span></div>
+        <span class="product-name">vivo x300 Pro</span>
+        <div class="price-main">NT$ 900<small id="d12c">/ 1–2日</small></div>
       </div>
-      <div class="product-desc" id="x300pDesc">旅行輕便長焦攝影推薦首選</div>
-      <div class="price-tier" id="x300pPrice"><span class="t">NT$ 800／日（租 3–5 日）</span><span class="t">NT$ 700／日（租 6 日以上）</span></div>
+      <div class="product-desc" id="x300pDesc">旅行輕便長焦攝影推薦首選 ｜ 支援 200mm 增距鏡配件</div>
+      <div class="price-tier" id="x300pPrice">NT$ 800（3–5日）｜ NT$ 700（6日以上）</div>
     </div>
 
     <!-- iPhone 17 Pro / Max -->
     <div class="price-row" data-model="iPhone 17 Pro Max">
       <div class="price-row-top">
         <span class="product-name">iPhone 17 Pro Max</span>
-        <div class="price-main">NT$ 850<small class="pd">／日</small><span class="price-apply" id="d12e">租 1–2 日適用</span></div>
+        <div class="price-main">NT$ 850<small id="d12e">/ 1–2日</small></div>
       </div>
       <div class="product-desc" id="iphoneDesc">極致運算效能與專業級流暢影片錄製性能</div>
-      <div class="price-tier" id="iphonePrice"><span class="t">NT$ 750／日（租 3–5 日）</span><span class="t">NT$ 600／日（租 6 日以上）</span></div>
+      <div class="price-tier" id="iphonePrice">NT$ 750（3–5日）｜ NT$ 600（6日以上）</div>
     </div>
 
     <!-- Insta360 Luna Ultra（2026-11-05 取代 DJI Pocket 4 Pro） -->
     <div class="price-row" data-model="Insta360 Luna Ultra 標準套裝">
       <div class="price-row-top">
-        <span class="product-name">Insta360 Luna Ultra<span class="name-sub">標準套裝</span></span>
+        <span class="product-name">Insta360 Luna Ultra<span class="name-sub" id="lunaKit">標準套裝</span></span>
         <div class="price-main">NT$ 600<small id="d12f">/ 1–2日</small></div>
       </div>
       <div class="product-desc"><span id="djiDesc">徠卡雙鏡 8K 雲台相機</span> ｜ <a id="lunaTele" style="color:inherit;text-decoration:none" href="https://www.ssystem089.com/insta360-luna-ultra/#tele" target="_blank" rel="noopener">支援 Luna Ultra 1.5x 望遠鏡頭</a></div>
@@ -816,7 +805,7 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
     <div class="price-row" data-model="僅租借 G2 增距鏡頭特仕組">
       <div class="price-row-top">
         <span class="product-name" id="lensTitle">vivo G2 增距鏡特仕組</span>
-        <div class="price-main">NT$ 300–600<small id="perDayB">／日</small></div>
+        <div class="price-main">NT$ 300–600<small id="perDayB">/ 日</small></div>
       </div>
       <div class="product-desc" id="lensDesc">
         含專用手機外殼及配件組 ｜<br>
@@ -829,7 +818,7 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
     <div class="price-row" data-model="cloud">
       <div class="price-row-top">
         <span class="product-name" id="cloudTitle">雲端原畫質備份服務</span>
-        <div class="price-main">NT$ 200<small id="perUse">／次</small></div>
+        <div class="price-main">NT$ 200<small id="perUse">/ 次</small></div>
       </div>
       <div class="product-desc" id="cloudDesc">拍畢免自行導出傳檔，原畫質雲端載點 ｜ 檔案安全保留 14 天</div>
       <div class="product-deposit" id="depCloud">歸還後代為原畫質雲端上傳備份</div>
@@ -845,9 +834,6 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
       <div class="product-deposit" id="hlDep">交還時可加購，當晚以 LINE 傳雲端連結</div>
     </div>
 
-    <!-- 手機版價目收合（2026-10-28 審查12：只在窄螢幕顯示） -->
-    <button type="button" class="price-more" id="priceMoreBtn" aria-controls="priceCard" aria-expanded="false">看全部 10 項價目（含增距鏡、雲端、花絮）</button>
-
     <div class="notice-box" style="margin-top:12px;" id="depositRuleTip">
       <strong>押金規範：</strong>主機設備與增距鏡配件合租時，以手機押金規範為主（超商寄送 NT$ 30,000 / 現場點交 NT$ 3,000 + 證件正本），不重複累計增距鏡押金。
     </div>
@@ -862,8 +848,7 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
     <!-- 已暫存規格 -->
     <div id="savedSelection" class="saved-box"></div>
 
-    <div class="form-step" aria-hidden="true"><span class="form-step-num">01</span><span id="fsStep1">設備與鏡頭</span></div>
-    <div class="field" id="modelField">
+    <div class="field">
       <label for="model" id="modelLabel">租借設備機型</label>
       <select id="model">
         <option value="vivo x300 Ultra">vivo x300 Ultra ｜ 旗艦長焦收音</option>
@@ -886,7 +871,6 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
     </div>
 
     <!-- 整合式區間月曆與時間快捷膠囊 -->
-    <div class="form-step" aria-hidden="true"><span class="form-step-num">02</span><span id="fsStep2">取還日期</span></div>
     <div class="field">
       <label id="calendarTitle">預計租期（點選月曆起訖日）</label>
       
@@ -904,23 +888,28 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
             <strong>• 看2天活動（例：9+10號）</strong>：選9號 預計取機時間 - 11號交還（計2日）
           </div>
           <div class="calendar-guide-note" id="guideNote">
-            租訖日請直接選至【活動隔天】-<br>公告或已確認的延長營業日可至23:00，最終交還檔期於現場/客服確認為準。
+            租訖日請直接選至【活動隔天】-<br>除熱門時段延長營業至23:00外，最終交還檔期於現場/客服確認為準。
           </div>
         </div>
       </div>
 
       <div class="calendar-box">
-        <div class="cal-hint" id="calHint" aria-live="polite">請選取機日</div>
+        <div class="cc-card" id="ccCard">
+        <div class="cc-head empty" id="ccHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="ccRange"></span></div>
+        <div class="cc-panel" id="ccPanel">
         <div class="cal-nav">
-          <button type="button" class="cal-btn" id="calPrevBtn" aria-label="Previous Month">◀</button>
+          <button type="button" class="cal-btn" id="calPrevBtn" aria-label="Previous Month">‹</button>
           <span class="cal-title" id="calMonthTitle">2026 年 10 月</span>
-          <button type="button" class="cal-btn" id="calNextBtn" aria-label="Next Month">▶</button>
+          <button type="button" class="cal-btn" id="calNextBtn" aria-label="Next Month">›</button>
         </div>
         <div class="cal-weekdays" id="calWeekdaysContainer">
           <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
         </div>
         <div class="cal-grid" id="calDaysGrid"></div>
-        <div class="cal-legend"><span class="cal-legend-mark" aria-hidden="true"></span><span id="calLegend">日期下方金線＝熱門日期，建議儘早詢問</span></div>
+        </div>
+        <canvas class="cc-canvas" id="ccCanvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="cal-events" id="calEvents" aria-live="polite"></div>
 
         <!-- 取機時間膠囊選單 -->
         <div class="time-pill-section">
@@ -955,12 +944,11 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
     <input type="hidden" id="returnDate">
 
     <!-- 送出設備與檔期詢問 -->
-    <div class="form-step" aria-hidden="true"><span class="form-step-num">03</span><span id="fsStep3">確認送出</span></div>
     <button id="inquiryButton" type="button" class="btn-inquiry">送出設備與檔期詢問</button>
     
     <!-- 說明文字 -->
     <div class="notice-box" id="inquiryNotice">
-      <strong>送出詢問不代表保留設備，檔期由專員確認。</strong><br>送出後：在 LINE 與客服確認檔期 → 付款完成預訂。姓名、電話與交還方式於聊天室補充即可，無須返回填表。
+      送出後請在 LINE 接續與客服確認；姓名、電話與交還方式於聊天室補充即可，無須返回填表。檔期及租金以專員確認為準。
     </div>
 
   </section>
@@ -972,10 +960,12 @@ textarea:focus,textarea:focus-visible{outline:1px solid var(--gold);outline-offs
   </div>
 </main>
 
-<section id="fallbackSheet" class="fallback">
+<div id="fbMask" class="fb-mask"></div>
+<section id="fallbackSheet" class="fallback" role="dialog" aria-modal="true" aria-labelledby="fallbackTitle">
+  <button type="button" class="fb-close" id="fbClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="fallbackTitle">設備詢問內容</h2>
   <p id="fallbackGuide">請複製設備與日期，貼至官方 LINE 聊天室送出；姓名電話直接在聊天室補充即可。</p>
-  <textarea id="fallbackText" rows="5" readonly></textarea>
+  <textarea id="fallbackText" readonly></textarea>
   <div class="fb-line">
     <div id="fbQr" class="fb-qr" aria-hidden="true"></div>
     <div class="fb-line-text">
@@ -1032,6 +1022,7 @@ let calEndDate = "";
 let calPickupTime = "12:00";
 
 // 公開檔期快照由 GitHub 提供；詢問與預約仍待門市確認。
+let activeEvents = {};   // 2026-11-18：北部大型場館活動 {"YYYY/MM/DD": [{v, t}]}，由 Mini 公開 API 提供
 let activeHotDates = "2026/10/22 (黃)、2026/10/23 (黃)、2026/10/24 (黃)、2026/10/25 (黃)、2026/11/18 (黃)、2026/11/19 (黃)、2026/11/20 (黃)、2026/11/21 (黃)、2026/11/22 (黃)、2026/12/04 (黃)、2026/12/05 (黃)、2026/12/06 (黃)、2026/12/07 (黃)、2026/12/12 (黃)、2027/02/26 (黃)、2027/02/27 (黃)、2027/02/28 (黃)、2027/03/01 (黃)";
 let datePressures = {};
 
@@ -1045,43 +1036,33 @@ const zh = {
   store: IS_FIR ? "交機門市｜FiX iT RiGHT 台北市大安區光復南路88號1樓<br>時間 12:00–20:00｜熱門檔期依現場狀況彈性延長" : "取還機指定地點｜台北市大安區光復南路88號1樓<br>時間 週一至週六 12:00–20:00｜額外取還日、時間以客服確認為準",
   priceTitle: "租借價目表 ｜ 24H 彈性制（點選器材快速帶入）",
   bookEarly: "熱門場次檔期需提早預定，直接在 LINE 傳『日期＋機型』，幫你查還有沒有檔期。",
-  days: "租 1–2 日適用",
-  step1Text: "設備與鏡頭",
-  step2Text: "取還日期",
-  step3Text: "確認送出",
-  calHintStart: "請選取機日",
-  calHintEnd: "請選歸還日（當天還請再點同一天）",
-  calHintDone: "日期已選好・再點任一天可重選",
-  calLegend: "日期下方金線＝熱門日期，建議儘早詢問",
-  priceMore: "看全部 10 項價目（含增距鏡、雲端、花絮）",
-  priceLess: "收合價目",
+  days: "/ 1–2日",
+  step1Text: "價目與選機",
+  step2Text: "送出詢問",
+  step3Text: "LINE 確認",
+  step4Text: "付款預訂",
   calendarTitle: "預計租期（點選月曆起訖日）",
   calGuideTitle: "晚間活動/演唱會選期指南",
   guideItem1: "<strong>• 看1天活動（例：9號）</strong>：選9號 預計取機時間 - 10號交還（計1日）",
   guideItem2: "<strong>• 看2天活動（例：9+10號）</strong>：選9號 預計取機時間 - 11號交還（計2日）",
   guideNote: "租訖日請直接選至【活動隔天】-<br>公告或已確認的延長營業日可至23:00，最終交還檔期於現場/客服確認為準。", 
   timePillLabel: "預計取機時間（營業時間 12:00–20:00）：",
-  x300uDesc: "極致長焦收音旗艦・藍圖原色",
-  x300uLens: "支援 200mm / 400mm 增距鏡配備",
-  x300uPrice: '<span class="t">NT$ 1,100／日（租 3–5 日）</span><span class="t">NT$ 1,000／日（租 6 日以上）</span>',
-  x500pmDesc: "長焦電影級專業旗艦規格",
-  x500pmLens: "可搭配 200mm / 400mm 增距鏡配件",
-  x500pmPrice: '<span class="t">NT$ 1,000／日（租 3–5 日）</span><span class="t">NT$ 900／日（租 6 日以上）</span>',
-  x200uDesc: "大光圈與細膩成像細節首選",
-  x200uLens: "支援 200mm 增距鏡配件",
-  x200uPrice: '<span class="t">NT$ 900／日（租 3–5 日）</span><span class="t">NT$ 800／日（租 6 日以上）</span>',
-  x300pDesc: "旅行輕便長焦攝影推薦首選",
-  x300pLens: "支援 200mm 增距鏡配件",
-  x300pPrice: '<span class="t">NT$ 800／日（租 3–5 日）</span><span class="t">NT$ 700／日（租 6 日以上）</span>',
-  oppoDesc: "哈蘇影像認證，10倍原生光學變焦",
-  oppoLens: "支援 400mm 增距鏡配件",
-  oppoPrice: '<span class="t">NT$ 900／日（租 3–5 日）</span><span class="t">NT$ 800／日（租 6 日以上）</span>',
+  x300uDesc: "極致長焦收音旗艦・藍圖原色 ｜ 支援 200mm / 400mm 增距鏡配備",
+  x300uPrice: "NT$ 1,100（3–5日）｜ NT$ 1,000（6日以上）",
+  x500pmDesc: "長焦電影級專業旗艦規格 ｜ 可搭配 200mm / 400mm 增距鏡配件",
+  x500pmPrice: "NT$ 1,000（3–5日）｜ NT$ 900（6日以上）",
+  x200uDesc: "大光圈與細膩成像細節首選 ｜ 支援 200mm 增距鏡配件",
+  x200uPrice: "NT$ 900（3–5日）｜ NT$ 800（6日以上）",
+  x300pDesc: "旅行輕便長焦攝影推薦首選 ｜ 支援 200mm 增距鏡配件",
+  x300pPrice: "NT$ 800（3–5日）｜ NT$ 700（6日以上）",
+  oppoDesc: "哈蘇影像認證，10倍原生光學變焦 ｜ 支援 400mm 增距鏡配件",
+  oppoPrice: "NT$ 900（3–5日）｜ NT$ 800（6日以上）",
   iphoneDesc: "極致運算效能與專業級流暢影片錄製性能",
-  iphonePrice: '<span class="t">NT$ 750／日（租 3–5 日）</span><span class="t">NT$ 600／日（租 6 日以上）</span>',
+  iphonePrice: "NT$ 750（3–5日）｜ NT$ 600（6日以上）",
   djiDesc: "徠卡雙鏡 8K 雲台相機",
   lunaTele: "支援 Luna Ultra 1.5x 望遠鏡頭",
   lunaPrice: "NT$ 500（3–5日）｜ NT$ 400（6日以上）",
-  perDay: "／日",
+  perDay: "/ 日",
   lensTitle: "vivo G2 增距鏡特仕組",
   lensDesc: `含專用手機外殼及配件組 ｜<br>200mm（NT$ 300／日）：清晰寫實；<br>400mm（NT$ 600／日）：旗艦級超長焦，穿透防護網效果顯著。`,
   cloudTitle: "雲端原畫質備份服務",
@@ -1091,14 +1072,14 @@ const zh = {
   hlDep: "交還時可加購，當晚以 LINE 傳雲端連結",
   cloudDesc: "拍畢免自行導出傳檔，原畫質雲端載點 ｜ 檔案安全保留 14 天",
   depCloudText: IS_FIR ? "門市代為原畫質雲端上傳備份" : "歸還後代為原畫質雲端上傳備份",
-  perUse: "／次",
+  perUse: "/ 次",
   depositRuleTip: "<strong>押金規範：</strong>主機設備與增距鏡配件合租時，以手機押金規範為主（超商寄送 NT$ 30,000 / " + (IS_FIR ? "門市點交" : "現場點交") + " NT$ 3,000 + 證件正本），不重複累計增距鏡押金。",
 
   formTitle: "選擇設備與租借日期",
   modelLabel: "租借設備機型",
   lensLabel: "增距鏡配件選配",
   inquiryButton: "送出設備與檔期詢問",
-  inquiryNotice: "<strong>送出詢問不代表保留設備，檔期由專員確認。</strong><br>送出後：在 LINE 與客服確認檔期 → 付款完成預訂。姓名、電話與交還方式於聊天室補充即可，無須返回填表。",
+  inquiryNotice: "<strong>送出詢問不代表保留設備，檔期由專員確認。</strong><br>送出後請在 LINE 接續與客服確認；姓名、電話與交還方式於聊天室補充即可，無須返回填表。檔期及租金以專員確認為準。",
   faqLinkText: "常見問題 Q&A >",
   noLens: "無加選鏡頭配件",
   lens200: "加租 G2 200mm 增距鏡（+NT$ 300／日）",
@@ -1149,39 +1130,29 @@ const en = {
   store: IS_FIR ? "Pickup Store｜FiX iT RiGHT No. 88, Guangfu S. Rd., Da'an Dist., Taipei<br>Hours: 12:00–20:00｜Extended hours may apply on peak days" : "Pickup & return｜1F, No. 88, Guangfu S. Rd., Da'an Dist., Taipei<br>Hours Mon–Sat 12:00–20:00｜Other pickup/return days and times as confirmed by our staff",
   priceTitle: "RENTAL RATES & SPECIFICATIONS ｜ 24H FLEXIBLE PLAN",
   bookEarly: "Popular dates book up early — send “date + model” on LINE and we’ll check availability for you.",
-  days: "for 1–2 day rentals",
-  step1Text: "Device & Lens",
-  step2Text: "Dates",
-  step3Text: "Review & Send",
-  calHintStart: "Tap your pickup date",
-  calHintEnd: "Now tap your return date (same day: tap it again)",
-  calHintDone: "Dates set · tap any date to start over",
-  calLegend: "Gold line under a date = busy date, ask early",
-  priceMore: "See all 10 rates (extenders, cloud, highlights)",
-  priceLess: "Show fewer rates",
+  days: "/ 1–2 days",
+  step1Text: "Prices & Equipment",
+  step2Text: "Send Inquiry",
+  step3Text: "LINE Follow-up",
+  step4Text: "Payment & Booking",
   calendarTitle: "Rental Period (Tap start & end dates)",
   calGuideTitle: "Evening Event & Concert Booking Guide",
   guideItem1: "<strong>• 1-Day Event (e.g. 9th)</strong>: Select 9th pickup time - 10th return (1 day)",
   guideItem2: "<strong>• 2-Day Event (e.g. 9th+10th)</strong>: Select 9th pickup time - 11th return (2 days)",
-  guideNote: "Please select the day after the event as the return date -<br>Announced or confirmed extended-hours days run until 23:00; the final return schedule is confirmed on site or by customer service.",
+  guideNote: "Please select the day after the event as the return date -<br>Except peak hours extending to 23:00, the final return schedule is confirmed on site or by customer service.",
   timePillLabel: "Scheduled Pickup Time (Business Hours 12:00–20:00):",
-  x300uDesc: "Ultimate telephoto & studio audio flagship, Blueprint",
-  x300uLens: "200mm / 400mm extender compatible",
-  x300uPrice: '<span class="t">NT$ 1,100/day (3–5 days)</span><span class="t">NT$ 1,000/day (6+ days)</span>',
-  x500pmDesc: "Cinema-grade telephoto professional flagship",
-  x500pmLens: "200mm / 400mm extender compatible",
-  x500pmPrice: '<span class="t">NT$ 1,000/day (3–5 days)</span><span class="t">NT$ 900/day (6+ days)</span>',
-  x200uDesc: "Large aperture & fine optical detail resolution",
-  x200uLens: "200mm extender compatible",
-  x200uPrice: '<span class="t">NT$ 900/day (3–5 days)</span><span class="t">NT$ 800/day (6+ days)</span>',
-  x300pDesc: "High cost-performance lightweight travel telephoto",
-  x300pLens: "200mm extender compatible",
-  x300pPrice: '<span class="t">NT$ 800/day (3–5 days)</span><span class="t">NT$ 700/day (6+ days)</span>',
-  oppoDesc: "Hasselblad certified imaging, 10x native optical zoom",
-  oppoLens: "400mm extender compatible",
-  oppoPrice: '<span class="t">NT$ 900/day (3–5 days)</span><span class="t">NT$ 800/day (6+ days)</span>',
+  x300uDesc: "Ultimate telephoto & studio audio flagship, Blueprint ｜ 200mm / 400mm extender compatible",
+  x300uPrice: "NT$ 1,100 (3–5 days) ｜ NT$ 1,000 (6+ days)",
+  x500pmDesc: "Cinema-grade telephoto professional flagship ｜ 200mm / 400mm extender compatible",
+  x500pmPrice: "NT$ 1,000 (3–5 days) ｜ NT$ 900 (6+ days)",
+  x200uDesc: "Large aperture & fine optical detail resolution ｜ 200mm extender compatible",
+  x200uPrice: "NT$ 900 (3–5 days) ｜ NT$ 800 (6+ days)",
+  x300pDesc: "High cost-performance lightweight travel telephoto ｜ 200mm extender compatible",
+  x300pPrice: "NT$ 800 (3–5 days) ｜ NT$ 700 (6+ days)",
+  oppoDesc: "Hasselblad certified imaging, 10x native optical zoom ｜ 400mm extender compatible",
+  oppoPrice: "NT$ 900 (3–5 days) ｜ NT$ 800 (6+ days)",
   iphoneDesc: "Apple flagship computation & cinema-grade video performance",
-  iphonePrice: '<span class="t">NT$ 750/day (3–5 days)</span><span class="t">NT$ 600/day (6+ days)</span>',
+  iphonePrice: "NT$ 750 (3–5 days) ｜ NT$ 600 (6+ days)",
   djiDesc: "Leica dual-lens 8K gimbal camera",
   lunaTele: "Supports Luna Ultra 1.5x Telephoto Lens",
   lunaPrice: "NT$ 500 (3–5 days) ｜ NT$ 400 (6+ days)",
@@ -1198,11 +1169,11 @@ const en = {
   perUse: "/ event",
   depositRuleTip: "<strong>Deposit Notice:</strong> When renting a phone and an extender together, the phone deposit policy applies (Delivery: NT$ 30,000 / " + (IS_FIR ? "In-store" : "In-person pickup") + ": NT$ 3,000 + ID). Extender deposit is not stacked.",
 
-  formTitle: "Choose Device & Rental Dates",
+  formTitle: "STEP 1. Equipment Specifications & Rental Schedule",
   modelLabel: "Rental Device Model",
   lensLabel: "Telephoto Extender Option",
   inquiryButton: "Send Equipment & Date Inquiry",
-  inquiryNotice: "<strong>Sending an inquiry does not reserve the device; staff will confirm availability.</strong><br>Next: confirm dates with us on LINE → pay to complete the booking. Provide your name, phone and pickup or delivery details in chat; no second form is needed.",
+  inquiryNotice: "<strong>Sending an inquiry does not reserve the equipment. Our staff will confirm availability.</strong><br>Continue in LINE after sending. Provide your name, phone and pickup or delivery details in chat; no second form is needed. Availability and pricing require staff confirmation.",
   faqLinkText: "View Rental FAQ & Help Center >",
   noLens: "No telephoto extender",
   lens200: "Add G2 200mm extender (+NT$ 300/day)",
@@ -1237,7 +1208,103 @@ const en = {
   alertRed: "<b>High Demand</b>: Slot is near capacity. Submission will be queued for waitlist confirmation."
 };
 
-function S(){ return currentLang === "zh" ? zh : en; }
+// 2026-12-21 #橘方：價目表多國語言（繁中、簡中、英、日、韓）。只改畫面文字；送到 LINE 的內容一律中文固定格式。
+Object.assign(zh, { wk: ["日","一","二","三","四","五","六"], wkWrap: w => `（${w}）`, month: (y, m) => `${y} 年 ${m} 月`, pickRange: "選擇取機日與歸還日", pickReturn: "再選歸還日",
+  evTitle: "本月大型活動", evNote: "活動日期以主辦公告為準；檔期請直接在 LINE 詢問", sumLabel: "預約檔期", sumDays: n => `約${n}日`, sumPickup: "取機時間", sumNext: "請接續選擇歸還日期", sumEmpty: "請點選月曆選擇預定租賃起訖日期",
+  cleared: "已清除暫存資料", hlHint: "精彩花絮剪輯可在交還時告知門市加購。", cloudHint: "雲端備份可在 LINE 詢問時告知客服加選。", opening: "正在為您開啟 LINE 聊天室...", close: "關閉", kit: "標準套裝",
+  qrTitle: "用手機掃描 QR Code", qrDesc: "會打開 LINE 官方帳號，詢問內容已自動帶入，按傳送即可。電腦版 LINE 不一定能帶入內容，已幫你複製，貼上即可。", openPc: "在這台電腦開啟 LINE", mTitle: "LINE 沒有打開？", mDesc: "詢問內容已複製，打開 LINE 找到官方帳號貼上即可。", openAgain: "再試一次開啟 LINE",
+  models: ["旗艦長焦收音","電影級長焦旗艦","高解析細節旗艦","旅行輕便長焦","哈蘇十倍光學","Apple 旗艦系列","徠卡雙鏡 8K 雲台相機","獨立鏡頭配件"], lensOnly: "僅租借 G2 增距鏡頭特仕組" });
+Object.assign(en, { wk: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], wkWrap: w => ` ${w}`, month: (y, m) => `${new Date(y, m - 1, 1).toLocaleString("en", { month: "long" })} ${y}`, pickRange: "Choose pickup and return dates", pickReturn: "choose return date",
+  evTitle: "Major events this month", evNote: "Dates per organizer announcements. Ask us on LINE for availability.", sumLabel: "Schedule", sumDays: n => `(approx ${n} day${n > 1 ? "s" : ""})`, sumPickup: "Pickup", sumNext: "Select return date", sumEmpty: "Please select pickup and return dates",
+  cleared: "Draft cleared", hlHint: "Ask our staff to add the highlight edit when you return the device.", cloudHint: "Ask our LINE team to add cloud backup.", opening: "Opening LINE chat...", close: "Close", kit: "Standard Kit", clear: "Clear draft", sending: "Sending…", sent: "Sent",
+  wait: "LINE is still loading. Please try again in a moment.", init: "Could not connect to LINE. Please reopen this page from our official account.",
+  fallbackTitle: "Your Inquiry", fallbackGuide: "Copy the text below and send it in our official LINE chat. You can add your name and phone number there.", copied: "Inquiry copied to clipboard",
+  qrTitle: "Scan with your phone", qrDesc: "Opens our LINE account with your inquiry filled in. Just tap send. LINE for PC may not carry the text, but it is already copied for you.", openPc: "Open LINE on this computer", mTitle: "LINE did not open?", mDesc: "Your inquiry is copied. Open LINE, find our account and paste it.", openAgain: "Open LINE again",
+  models: ["Flagship Telephoto","Cinema Telephoto","Best Image Detail","Travel Long Zoom","Hasselblad 10x","Apple Flagship","Leica Dual-Lens 8K Gimbal","Accessories"], lensOnly: "G2 Extender Set Only" });
+
+const hans = { ...zh,
+  subtitle: "器材租赁价目与档期咨询 ｜ EQUIPMENT RENTAL",
+  store: IS_FIR ? "交机门市｜FiX iT RiGHT 台北市大安区光复南路88号1楼<br>时间 12:00–20:00｜热门档期依现场状况弹性延长" : "取还机指定地点｜台北市大安区光复南路88号1楼<br>时间 周一至周六 12:00–20:00｜额外取还日、时间以客服确认为准",
+  priceTitle: "租借价目表 ｜ 24H 弹性制（点选器材快速带入）", bookEarly: "热门场次档期需提早预订，直接在 LINE 发送『日期＋机型』，帮你查还有没有档期。",
+  step1Text: "价目与选机", step2Text: "发送咨询", step3Text: "LINE 确认", step4Text: "付款预订", calendarTitle: "预计租期（点选日历起讫日）", calGuideTitle: "晚间活动/演唱会选期指南",
+  guideItem1: "<strong>• 看1天活动（例：9号）</strong>：选9号 预计取机时间 - 10号归还（计1日）", guideItem2: "<strong>• 看2天活动（例：9+10号）</strong>：选9号 预计取机时间 - 11号归还（计2日）",
+  guideNote: "租讫日请直接选至【活动隔天】-<br>公告或已确认的延长营业日可至23:00，最终归还档期以现场/客服确认为准。", timePillLabel: "预计取机时间（营业时间 12:00–20:00）：",
+  x300uDesc: "极致长焦收音旗舰・蓝图原色 ｜ 支持 200mm / 400mm 增距镜配件", x500pmDesc: "长焦电影级专业旗舰规格 ｜ 可搭配 200mm / 400mm 增距镜配件", x200uDesc: "大光圈与细腻成像细节首选 ｜ 支持 200mm 增距镜配件", x300pDesc: "旅行轻便长焦摄影推荐首选 ｜ 支持 200mm 增距镜配件",
+  oppoDesc: "哈苏影像认证，10倍原生光学变焦 ｜ 支持 400mm 增距镜配件", iphoneDesc: "极致运算性能与专业级流畅视频录制性能", djiDesc: "徕卡双镜 8K 云台相机", lunaTele: "支持 Luna Ultra 1.5x 望远镜头",
+  lensTitle: "vivo G2 增距镜特别套装", lensDesc: "含专用手机外壳及配件组 ｜<br>200mm（NT$ 300／日）：清晰写实；<br>400mm（NT$ 600／日）：旗舰级超长焦，穿透防护网效果显著。",
+  cloudTitle: "云端原画质备份服务", cloudDesc: "拍完免自行导出传文件，原画质云端下载链接 ｜ 文件安全保留 14 天", depCloudText: IS_FIR ? "门市代为原画质云端上传备份" : "归还后代为原画质云端上传备份",
+  hlTitle: "精彩花絮剪辑（当晚出）", hlDesc: "1 分钟 <del>800</del> 500 ｜ 2 分钟 <del>1,400</del> 700 ｜ 3 分钟 <del>1,800</del> 800（试运营价至 2026/12/31）", hlDep: "归还时可加购，当晚以 LINE 发送云端链接",
+  depositRuleTip: "<strong>押金规范：</strong>主机设备与增距镜配件合租时，以手机押金规范为主（超商寄送 NT$ 30,000 / " + (IS_FIR ? "门市点交" : "现场点交") + " NT$ 3,000 + 证件正本），不重复累计增距镜押金。",
+  formTitle: "选择设备与租借日期", modelLabel: "租借设备机型", lensLabel: "增距镜配件选配", inquiryButton: "发送设备与档期咨询", inquiryNotice: "<strong>发送咨询不代表保留设备，档期由专员确认。</strong><br>发送后请在 LINE 继续与客服确认；姓名、电话与交还方式在聊天室补充即可，无须返回填表。档期及租金以专员确认为准。", faqLinkText: "常见问题 Q&A >",
+  noLens: "不加选镜头配件", lens200: "加租 G2 200mm 增距镜（+NT$ 300／日）", lens400: "加租 G2 Ultra 400mm 增距镜（+NT$ 600／日）",
+  rent200_x300u: "G2 200mm + x300 Ultra 专用壳组", rent200_x500pm: "G2 200mm + x500 Pro Max 专用壳组", rent200_x200u: "G2 200mm + x200 Ultra 专用壳组", rent200_x300p: "G2 200mm + x300 Pro 专用壳组", rent400_x300u: "G2 Ultra 400mm + x300 Ultra 专用壳组", rent400_x500pm: "G2 Ultra 400mm + x500 Pro Max 专用壳组", rent400_oppo: "G2 Ultra 400mm + Find X9 Ultra 专用壳组",
+  lensTipClarification: "<strong>关于增距镜：</strong>手机原生倍率相同，加装增距镜后能显著提升远距解析力与光学细节，并借由长焦浅景深有效淡化前方防护网，使舞台画面更纯净通透。",
+  noteX300U: "<strong>规格摘要：</strong>极致长焦收音旗舰，蓝图原色。", noteX500PM: "<strong>规格摘要：</strong>长焦电影级专业旗舰，支持 200mm／400mm 增距镜。", noteX200U: "<strong>规格摘要：</strong>细节解析力首选，适合舞台焦点裁切。", noteX300P: "<strong>规格摘要：</strong>轻量化长焦首选，防抖与光学平衡出色。", noteOppo: "<strong>规格摘要：</strong>哈苏影像旗舰，支持 400mm 增距镜。", noteIphone: "<strong>规格摘要：</strong>适合 iOS 专业影音生态与流畅录像。",
+  noteDji: "<strong>规格摘要：</strong>徕卡双镜、8K 录像、三轴云台稳定，适合旅游 Vlog、演唱会与手持运镜；可加 Luna Ultra 1.5x 望远镜头（选配），需与专员确认。", noteLens: "<strong>规格摘要：</strong>仅单租增距镜特别套装（含对应手机外壳与保护配件）。",
+  savedText: "已保留上次选择的设备与日期。", clear: "清除暂存", dates: "请点选日历选择预计租赁起讫日期", needReturn: "请再点选日历上的归还日期（当天归还请再点同一天）", pastDate: "取机日期不可选择过去日期", badDate: "归还日期不可早于取机日期", wait: "LINE 尚未初始化完成，请稍候重试", init: "LINE 连接初始化失败，请从官方账号重新打开", sending: "处理中…", sent: "已发送",
+  fallbackTitle: "设备咨询内容", fallbackGuide: "请复制设备与日期，粘贴至官方 LINE 聊天室发送；姓名电话直接在聊天室补充即可。", back: "返回修改表单", copy: "一键复制内容", copied: "设备与档期咨询已复制到剪贴板",
+  alertYellow: "<b>热门档期提醒</b>：建议尽早发送咨询，设备与档期由专员确认。", alertRed: "<b>档期名额热门</b>：可先发送咨询，由客服协助确认候补方式。",
+  pickRange: "选择取机日与归还日", pickReturn: "再选归还日", evTitle: "本月大型活动", evNote: "活动日期以主办公告为准；档期请直接在 LINE 咨询", sumLabel: "预约档期", sumDays: n => `约${n}日`, sumPickup: "取机时间", sumNext: "请继续选择归还日期", sumEmpty: "请点选日历选择预定租赁起讫日期",
+  cleared: "已清除暂存数据", hlHint: "精彩花絮剪辑可在归还时告知门市加购。", cloudHint: "云端备份可在 LINE 咨询时告知客服加选。", opening: "正在为您打开 LINE 聊天室...", close: "关闭", kit: "标准套装", qrTitle: "用手机扫描 QR Code", qrDesc: "会打开 LINE 官方账号，咨询内容已自动带入，按发送即可。电脑版 LINE 不一定能带入内容，已帮你复制，粘贴即可。", openPc: "在这台电脑打开 LINE", mTitle: "LINE 没有打开？", mDesc: "咨询内容已复制，打开 LINE 找到官方账号粘贴即可。", openAgain: "再试一次打开 LINE",
+  models: ["旗舰长焦收音","电影级长焦旗舰","高解析细节旗舰","旅行轻便长焦","哈苏十倍光学","Apple 旗舰系列","徕卡双镜 8K 云台相机","独立镜头配件"], lensOnly: "仅租借 G2 增距镜特别套装" };
+
+const tierJa = (a, b) => `NT$ ${a}（3〜5日）｜ NT$ ${b}（6日以上）`, tierKo = (a, b) => `NT$ ${a} (3–5일) ｜ NT$ ${b} (6일 이상)`;
+const ja = { ...en,
+  subtitle: "機材レンタル料金・空き確認 ｜ EQUIPMENT RENTAL",
+  store: IS_FIR ? "受取店舗｜FiX iT RiGHT 台北市大安区光復南路88号1階<br>営業時間 12:00–20:00｜繁忙日は状況により延長" : "受取・返却場所｜台北市大安区光復南路88号1階<br>営業時間 月〜土 12:00–20:00｜その他の日時はスタッフの確認が必要です",
+  priceTitle: "レンタル料金表 ｜ 24時間単位（機材をタップで選択）", bookEarly: "人気公演の日程は早めに埋まります。LINE で「日付＋機種」を送っていただければ、空きをお調べします。", days: "/ 1〜2日", perDay: "/ 日", perUse: "/ 回",
+  step1Text: "料金・機種選び", step2Text: "問い合わせ", step3Text: "LINE で確認", step4Text: "お支払い・予約", calendarTitle: "レンタル期間（カレンダーで開始日と返却日をタップ）", calGuideTitle: "夜のイベント・コンサートの日付の選び方",
+  guideItem1: "<strong>• 1日公演（例：9日）</strong>：9日 受取 - 10日 返却（1日分）", guideItem2: "<strong>• 2日公演（例：9日＋10日）</strong>：9日 受取 - 11日 返却（2日分）", guideNote: "返却日は【公演の翌日】をお選びください。<br>繁忙期に23:00まで延長営業する場合を除き、最終的な返却日時は店頭またはスタッフの確認によります。", timePillLabel: "受取希望時間（営業時間 12:00–20:00）：",
+  x300uDesc: "望遠と録音に強い最上位機 ｜ 200mm / 400mm テレコン対応", x300uPrice: tierJa("1,100", "1,000"), x500pmDesc: "映画のような望遠撮影ができる最上位機 ｜ 200mm / 400mm テレコン対応", x500pmPrice: tierJa("1,000", "900"), x200uDesc: "大口径で細部まできれいに写る ｜ 200mm テレコン対応", x200uPrice: tierJa("900", "800"), x300pDesc: "旅行にも使いやすい軽めの望遠機 ｜ 200mm テレコン対応", x300pPrice: tierJa("800", "700"),
+  oppoDesc: "Hasselblad 監修、光学10倍ズーム ｜ 400mm テレコン対応", oppoPrice: tierJa("900", "800"), iphoneDesc: "高い処理性能となめらかな動画撮影", iphonePrice: tierJa("750", "600"), djiDesc: "ライカ デュアルレンズ 8K ジンバルカメラ", lunaTele: "Luna Ultra 1.5x 望遠レンズ対応", lunaPrice: tierJa("500", "400"),
+  lensTitle: "vivo G2 テレコンバーターセット", lensDesc: "専用スマホケースと付属品込み ｜<br>200mm（NT$ 300／日）：自然でクリアな写り；<br>400mm（NT$ 600／日）：超望遠。手前の防護ネットも目立ちにくくなります。",
+  cloudTitle: "元画質クラウドバックアップ", cloudDesc: "ご自身での書き出し不要、元画質のままダウンロード ｜ 保存期間 14 日間", depCloudText: IS_FIR ? "店頭で元画質のままアップロードします" : "返却後に元画質のままアップロードします",
+  hlTitle: "ハイライト動画編集（当日夜にお渡し）", hlPrice: '<del style="opacity:.55;font-weight:500;font-size:.8em">NT$ 800</del> NT$ 500 から', hlDesc: "1 分 <del>800</del> 500 ｜ 2 分 <del>1,400</del> 700 ｜ 3 分 <del>1,800</del> 800（お試し価格 2026/12/31 まで）", hlDep: "返却時に追加可能。当日夜に LINE でリンクをお送りします",
+  depositRuleTip: "<strong>デポジット（保証金）：</strong>スマホとテレコンを一緒に借りる場合は、スマホのデポジットのみです（コンビニ配送 NT$ 30,000 / " + (IS_FIR ? "店頭受取" : "対面受取") + " NT$ 3,000＋身分証の原本）。テレコン分は加算されません。",
+  formTitle: "機材とレンタル日を選ぶ", modelLabel: "レンタル機種", lensLabel: "テレコンバーター（オプション）", inquiryButton: "機材と日程を問い合わせる", inquiryNotice: "<strong>お問い合わせだけでは機材は確保されません。空きはスタッフが確認します。</strong><br>送信後は LINE でスタッフとご確認ください。お名前・電話番号・受取方法はチャットでお知らせいただければ、このページに戻る必要はありません。空きと料金はスタッフの確認により確定します。", faqLinkText: "よくある質問 Q&A（中国語）>",
+  noLens: "テレコンなし", lens200: "G2 200mm テレコンを追加（+NT$ 300／日）", lens400: "G2 Ultra 400mm テレコンを追加（+NT$ 600／日）",
+  rent200_x300u: "G2 200mm + x300 Ultra 専用ケース", rent200_x500pm: "G2 200mm + x500 Pro Max 専用ケース", rent200_x200u: "G2 200mm + x200 Ultra 専用ケース", rent200_x300p: "G2 200mm + x300 Pro 専用ケース", rent400_x300u: "G2 Ultra 400mm + x300 Ultra 専用ケース", rent400_x500pm: "G2 Ultra 400mm + x500 Pro Max 専用ケース", rent400_oppo: "G2 Ultra 400mm + Find X9 Ultra 専用ケース",
+  lensTipClarification: "<strong>テレコンについて：</strong>スマホ本体のズーム倍率は同じですが、テレコンを付けると遠くの細部がよりはっきり写ります。背景や手前がぼけやすくなるため、防護ネットも目立ちにくくなります。",
+  noteX300U: "<strong>特長：</strong>望遠と録音に強い最上位機。", noteX500PM: "<strong>特長：</strong>映画のような望遠撮影、200mm／400mm テレコン対応。", noteX200U: "<strong>特長：</strong>細部の描写が得意で、ステージの切り出しに最適。", noteX300P: "<strong>特長：</strong>軽めの望遠機で、手ブレ補正も優秀。", noteOppo: "<strong>特長：</strong>Hasselblad 監修、400mm テレコン対応。", noteIphone: "<strong>特長：</strong>iOS に慣れた方、なめらかな動画を撮りたい方に。", noteDji: "<strong>特長：</strong>ライカ デュアルレンズ、8K 動画、3軸ジンバル。旅行 Vlog やコンサート、手持ち撮影に。Luna Ultra 1.5x 望遠レンズ（オプション）はスタッフにご確認ください。", noteLens: "<strong>特長：</strong>テレコンセットのみのレンタル（対応スマホケースと保護用品込み）。",
+  savedText: "前回選んだ機材と日付を保存しています。", clear: "保存内容を消去", dates: "カレンダーで受取日と返却日をお選びください", needReturn: "返却日もタップしてください（当日返却は同じ日をもう一度タップ）", pastDate: "過去の日付は選べません", badDate: "返却日は受取日より後の日付をお選びください", wait: "LINE を準備中です。少し待ってからもう一度お試しください", init: "LINE に接続できませんでした。公式アカウントから開き直してください", sending: "処理中…", sent: "送信しました",
+  fallbackTitle: "お問い合わせ内容", fallbackGuide: "下の内容をコピーして、公式 LINE のトークに送信してください（中国語のままで大丈夫です）。お名前と電話番号はトークでお知らせください。", back: "フォームに戻る", copy: "内容をコピー", copied: "お問い合わせ内容をコピーしました",
+  alertYellow: "<b>人気の日程です</b>：お早めにお問い合わせください。空きはスタッフが確認します。", alertRed: "<b>予約が集中しています</b>：まずお問い合わせください。キャンセル待ちの方法をご案内します。",
+  wk: ["日","月","火","水","木","金","土"], wkWrap: w => `（${w}）`, month: (y, m) => `${y}年${m}月`, pickRange: "受取日と返却日を選択", pickReturn: "返却日を選択", evTitle: "今月の大型イベント", evNote: "日程は主催者の発表が優先されます。空きは LINE でお問い合わせください", sumLabel: "レンタル期間", sumDays: n => `約${n}日`, sumPickup: "受取日時", sumNext: "続けて返却日を選んでください", sumEmpty: "カレンダーで受取日と返却日をお選びください",
+  cleared: "保存内容を消去しました", hlHint: "ハイライト動画編集は返却時にスタッフへお伝えください。", cloudHint: "クラウドバックアップは LINE でスタッフにお伝えください。", opening: "LINE を開いています...", close: "閉じる", kit: "標準セット", qrTitle: "スマホで QR コードを読み取る", qrDesc: "公式 LINE が開き、内容が自動で入力されます。送信を押すだけです。PC 版 LINE では入力されない場合がありますが、コピー済みなので貼り付けてください。", openPc: "このパソコンで LINE を開く", mTitle: "LINE が開きませんか？", mDesc: "内容はコピー済みです。LINE で公式アカウントを開いて貼り付けてください。", openAgain: "もう一度 LINE を開く",
+  models: ["望遠・録音の最上位機","映画のような望遠","細部までくっきり","旅行向け望遠","Hasselblad 光学10倍","Apple 最上位シリーズ","ライカ 8K ジンバルカメラ","レンズのみ"], lensOnly: "G2 テレコンセットのみ" };
+
+const ko = { ...en,
+  subtitle: "장비 대여 요금 및 날짜 문의 ｜ EQUIPMENT RENTAL",
+  store: IS_FIR ? "수령 매장｜FiX iT RiGHT 타이베이시 다안구 광푸난로 88호 1층<br>시간 12:00–20:00｜성수기에는 상황에 따라 연장" : "수령·반납 장소｜타이베이시 다안구 광푸난로 88호 1층 (台北市大安區光復南路88號1樓)<br>시간 월–토 12:00–20:00｜그 외 날짜·시간은 직원 확인 필요",
+  priceTitle: "대여 요금표 ｜ 24시간 단위 (장비를 누르면 선택됩니다)", bookEarly: "인기 공연 날짜는 일찍 마감됩니다. LINE으로 ‘날짜 + 기종’을 보내 주시면 대여 가능 여부를 확인해 드립니다.", days: "/ 1–2일", perDay: "/ 일", perUse: "/ 회",
+  step1Text: "요금·기종 선택", step2Text: "문의 보내기", step3Text: "LINE 확인", step4Text: "결제·예약", calendarTitle: "대여 기간 (달력에서 시작일과 반납일 선택)", calGuideTitle: "저녁 행사·콘서트 날짜 선택 안내",
+  guideItem1: "<strong>• 1일 공연 (예: 9일)</strong>: 9일 수령 - 10일 반납 (1일 요금)", guideItem2: "<strong>• 2일 공연 (예: 9일+10일)</strong>: 9일 수령 - 11일 반납 (2일 요금)", guideNote: "반납일은 【공연 다음 날】로 선택해 주세요.<br>성수기 23:00 연장 영업을 제외하고, 최종 반납 일정은 현장 또는 직원 확인 기준입니다.", timePillLabel: "수령 예정 시간 (영업시간 12:00–20:00):",
+  x300uDesc: "망원과 녹음에 강한 플래그십 ｜ 200mm / 400mm 텔레컨버터 호환", x300uPrice: tierKo("1,100", "1,000"), x500pmDesc: "영화 같은 망원 촬영의 플래그십 ｜ 200mm / 400mm 텔레컨버터 호환", x500pmPrice: tierKo("1,000", "900"), x200uDesc: "밝은 조리개와 섬세한 디테일 ｜ 200mm 텔레컨버터 호환", x200uPrice: tierKo("900", "800"), x300pDesc: "여행에도 편한 가벼운 망원폰 ｜ 200mm 텔레컨버터 호환", x300pPrice: tierKo("800", "700"),
+  oppoDesc: "핫셀블라드 인증, 광학 10배 줌 ｜ 400mm 텔레컨버터 호환", oppoPrice: tierKo("900", "800"), iphoneDesc: "뛰어난 성능과 부드러운 전문가급 동영상", iphonePrice: tierKo("750", "600"), djiDesc: "라이카 듀얼 렌즈 8K 짐벌 카메라", lunaTele: "Luna Ultra 1.5x 망원 렌즈 지원", lunaPrice: tierKo("500", "400"),
+  lensTitle: "vivo G2 텔레컨버터 세트", lensDesc: "전용 폰 케이스와 액세서리 포함 ｜<br>200mm (NT$ 300/일): 선명하고 자연스러운 화질;<br>400mm (NT$ 600/일): 초망원. 앞쪽 안전망도 덜 보입니다.",
+  cloudTitle: "원본 화질 클라우드 백업", cloudDesc: "직접 옮길 필요 없이 원본 화질로 다운로드 ｜ 14일간 보관", depCloudText: IS_FIR ? "매장에서 원본 화질로 업로드해 드립니다" : "반납 후 원본 화질로 업로드해 드립니다",
+  hlTitle: "하이라이트 영상 편집 (당일 밤 전달)", hlPrice: '<del style="opacity:.55;font-weight:500;font-size:.8em">NT$ 800</del> NT$ 500부터', hlDesc: "1분 <del>800</del> 500 ｜ 2분 <del>1,400</del> 700 ｜ 3분 <del>1,800</del> 800 (체험가 2026/12/31까지)", hlDep: "반납할 때 추가 가능, 당일 밤 LINE으로 링크를 보내 드립니다",
+  depositRuleTip: "<strong>보증금 안내:</strong> 휴대폰과 텔레컨버터를 함께 빌리면 휴대폰 보증금만 적용됩니다 (편의점 배송 NT$ 30,000 / " + (IS_FIR ? "매장 수령" : "현장 수령") + " NT$ 3,000 + 신분증 원본). 텔레컨버터 보증금은 추가되지 않습니다.",
+  formTitle: "장비와 대여 날짜 선택", modelLabel: "대여 기종", lensLabel: "텔레컨버터 (선택)", inquiryButton: "장비·날짜 문의 보내기", inquiryNotice: "<strong>문의만으로는 장비가 예약되지 않습니다. 대여 가능 여부는 직원이 확인합니다.</strong><br>보낸 뒤 LINE에서 직원과 확인해 주세요. 이름, 전화번호, 수령 방법은 채팅으로 알려 주시면 되고 이 페이지로 돌아올 필요는 없습니다. 대여 가능 여부와 요금은 직원 확인 기준입니다.", faqLinkText: "자주 묻는 질문 Q&A (중국어) >",
+  noLens: "텔레컨버터 없음", lens200: "G2 200mm 텔레컨버터 추가 (+NT$ 300/일)", lens400: "G2 Ultra 400mm 텔레컨버터 추가 (+NT$ 600/일)",
+  rent200_x300u: "G2 200mm + x300 Ultra 전용 케이스", rent200_x500pm: "G2 200mm + x500 Pro Max 전용 케이스", rent200_x200u: "G2 200mm + x200 Ultra 전용 케이스", rent200_x300p: "G2 200mm + x300 Pro 전용 케이스", rent400_x300u: "G2 Ultra 400mm + x300 Ultra 전용 케이스", rent400_x500pm: "G2 Ultra 400mm + x500 Pro Max 전용 케이스", rent400_oppo: "G2 Ultra 400mm + Find X9 Ultra 전용 케이스",
+  lensTipClarification: "<strong>텔레컨버터 안내:</strong> 휴대폰 자체 줌 배율은 같지만, 텔레컨버터를 달면 먼 거리의 디테일이 훨씬 선명해집니다. 심도가 얕아져 앞쪽 안전망도 덜 보입니다.",
+  noteX300U: "<strong>특징:</strong> 망원과 녹음에 강한 플래그십.", noteX500PM: "<strong>특징:</strong> 영화 같은 망원 촬영, 200mm/400mm 텔레컨버터 호환.", noteX200U: "<strong>특징:</strong> 디테일 표현이 뛰어나 무대 사진을 잘라 쓰기 좋습니다.", noteX300P: "<strong>특징:</strong> 가벼운 망원폰, 손떨림 보정 우수.", noteOppo: "<strong>특징:</strong> 핫셀블라드 카메라, 400mm 텔레컨버터 호환.", noteIphone: "<strong>특징:</strong> iOS에 익숙하고 부드러운 동영상을 원하는 분께.", noteDji: "<strong>특징:</strong> 라이카 듀얼 렌즈, 8K 동영상, 3축 짐벌. 여행 브이로그, 콘서트, 핸드헬드 촬영에 적합합니다. Luna Ultra 1.5x 망원 렌즈(선택)는 직원에게 문의해 주세요.", noteLens: "<strong>특징:</strong> 텔레컨버터 세트만 대여 (전용 폰 케이스와 보호 용품 포함).",
+  savedText: "지난번에 선택한 장비와 날짜를 불러왔습니다.", clear: "저장 내용 지우기", dates: "달력에서 수령일과 반납일을 선택해 주세요", needReturn: "반납일도 눌러 주세요 (당일 반납은 같은 날을 한 번 더 누르세요)", pastDate: "지난 날짜는 선택할 수 없습니다", badDate: "반납일은 수령일보다 빠를 수 없습니다", wait: "LINE을 준비 중입니다. 잠시 후 다시 시도해 주세요", init: "LINE에 연결하지 못했습니다. 공식 계정에서 다시 열어 주세요", sending: "처리 중…", sent: "전송됨",
+  fallbackTitle: "문의 내용", fallbackGuide: "아래 내용을 복사해 공식 LINE 채팅에 보내 주세요 (중국어 그대로 보내셔도 됩니다). 이름과 전화번호는 채팅에서 알려 주세요.", back: "양식으로 돌아가기", copy: "내용 복사", copied: "문의 내용을 복사했습니다",
+  alertYellow: "<b>인기 날짜입니다</b>: 빨리 문의해 주세요. 대여 가능 여부는 직원이 확인합니다.", alertRed: "<b>예약이 몰리는 날짜입니다</b>: 먼저 문의해 주시면 대기 방법을 안내해 드립니다.",
+  wk: ["일","월","화","수","목","금","토"], wkWrap: w => `(${w})`, month: (y, m) => `${y}년 ${m}월`, pickRange: "수령일과 반납일 선택", pickReturn: "반납일 선택", evTitle: "이달의 대형 공연", evNote: "일정은 주최 측 공지 기준입니다. 대여 가능 여부는 LINE으로 문의해 주세요", sumLabel: "대여 기간", sumDays: n => `약 ${n}일`, sumPickup: "수령 시간", sumNext: "이어서 반납일을 선택해 주세요", sumEmpty: "달력에서 수령일과 반납일을 선택해 주세요",
+  cleared: "저장 내용을 지웠습니다", hlHint: "하이라이트 영상 편집은 반납할 때 직원에게 말씀해 주세요.", cloudHint: "클라우드 백업은 LINE에서 직원에게 말씀해 주세요.", opening: "LINE을 여는 중입니다...", close: "닫기", kit: "기본 세트", qrTitle: "휴대폰으로 QR 코드 스캔", qrDesc: "공식 LINE이 열리고 문의 내용이 자동으로 입력됩니다. 보내기만 누르세요. PC용 LINE에서는 입력되지 않을 수 있지만 이미 복사되어 있으니 붙여 넣으세요.", openPc: "이 컴퓨터에서 LINE 열기", mTitle: "LINE이 열리지 않나요?", mDesc: "문의 내용이 복사되었습니다. LINE에서 공식 계정을 찾아 붙여 넣으세요.", openAgain: "LINE 다시 열기",
+  models: ["망원·녹음 플래그십","영화 같은 망원","디테일 최강","여행용 망원","핫셀블라드 광학 10배","Apple 플래그십","라이카 8K 짐벌 카메라","렌즈만"], lensOnly: "G2 텔레컨버터 세트만 대여" };
+
+// 場館名（順序：英、日、韓、簡；沒列到的照原文）
+const VENUES = { "臺北大巨蛋": ["Taipei Dome", "台北ドーム", "타이베이 돔", "台北大巨蛋"], "臺北小巨蛋": ["Taipei Arena", "台北アリーナ", "타이베이 아레나", "台北小巨蛋"], "臺北流行音樂中心": ["Taipei Music Center", "台北ポップミュージックセンター", "타이베이 뮤직센터", "台北流行音乐中心"], "林口體育館": ["Linkou Arena", "林口アリーナ", "린커우 체육관", "林口体育馆"], "高雄國家體育場": ["Kaohsiung National Stadium", "高雄ナショナルスタジアム", "가오슝 국가체육장", "高雄国家体育场"], "高雄巨蛋": ["Kaohsiung Arena", "高雄アリーナ", "가오슝 아레나", "高雄巨蛋"] };
+const venue = v => (VENUES[v] || [])[["en", "ja", "ko", "hans"].indexOf(currentLang)] || v;
+
+const LANGS = { zh, hans, en, ja, ko }, LANG_TAG = { zh: "zh-TW", hans: "zh-Hans", en: "en", ja: "ja", ko: "ko" }, LANG_NAME = { zh: "繁體中文", hans: "简体中文", en: "English", ja: "日本語", ko: "한국어" };
+// 網址 ?lang=、手機語言 → 五種之一；認不得回空字串
+function langKey(v){ v = String(v || "").toLowerCase().replace("_", "-"); if (LANGS[v]) return v; if (/^zh-(hans|cn|sg|my)/.test(v)) return "hans"; const b = v.split("-")[0]; return LANGS[b] ? b : ""; }
+function S(){ return LANGS[currentLang] || zh; }
 function text(id, value, html = false){ const e = document.getElementById(id); if(e) e[html ? "innerHTML" : "textContent"] = value; }
 
 function showToast(message) {
@@ -1254,9 +1321,7 @@ function showToast(message) {
 function updateCalendarWeekdays(lang) {
   const container = document.getElementById("calWeekdaysContainer");
   if (!container) return;
-  const daysZh = ["日", "一", "二", "三", "四", "五", "六"];
-  const daysEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const list = lang === "zh" ? daysZh : daysEn;
+  const list = S().wk;
   container.innerHTML = list.map(d => `<span>${d}</span>`).join("");
 }
 
@@ -1265,18 +1330,17 @@ function setLanguage(lang) {
   try { document.getElementById("faqLink").href = "/faq.html";   /* 2026-11-09 使用者：常見問題一律連同站 faq.html */ } catch(e){}
   try { localStorage.setItem("fir-language", lang); } catch(e){}
 
-  const btn = document.getElementById("btn-lang-toggle");
-  if (btn) btn.textContent = (lang === "zh") ? "EN" : "繁中";
-  document.documentElement.lang = lang === "zh" ? "zh-TW" : "en";
+  document.getElementById("langName").textContent = LANG_NAME[lang];
+  document.querySelectorAll("#langMenu button").forEach(b => b.setAttribute("aria-current", b.dataset.lang === lang));
+  document.documentElement.lang = LANG_TAG[lang];
+  text("lunaKit", S().kit); document.getElementById("fbClose").setAttribute("aria-label", S().close);
 
   const x = S();
   const ids = {
     subtitle:"subtitle",store:"store",priceTitle:"priceTitle",bookEarly:"bookEarly",
-    step1Text:"step1Text",step2Text:"step2Text",step3Text:"step3Text",
-    fsStep1:"step1Text",fsStep2:"step2Text",fsStep3:"step3Text",calLegend:"calLegend",
+    step1Text:"step1Text",step2Text:"step2Text",step3Text:"step3Text",step4Text:"step4Text",
     calendarTitle:"calendarTitle",timePillLabel:"timePillLabel",
     calGuideTitle:"calGuideTitle",guideItem1:"guideItem1",guideItem2:"guideItem2",guideNote:"guideNote",
-    x300uLens:"x300uLens",x500pmLens:"x500pmLens",x200uLens:"x200uLens",x300pLens:"x300pLens",oppoLens:"oppoLens",
     x300uDesc:"x300uDesc",x300uPrice:"x300uPrice",x500pmDesc:"x500pmDesc",x500pmPrice:"x500pmPrice",
     x200uDesc:"x200uDesc",x200uPrice:"x200uPrice",x300pDesc:"x300pDesc",x300pPrice:"x300pPrice",
     oppoDesc:"oppoDesc",oppoPrice:"oppoPrice",iphoneDesc:"iphoneDesc",iphonePrice:"iphonePrice",lunaPrice:"lunaPrice",lunaTele:"lunaTele",
@@ -1286,11 +1350,9 @@ function setLanguage(lang) {
     inquiryButton:"inquiryButton",inquiryNotice:"inquiryNotice",
     fallbackTitle:"fallbackTitle",fallbackGuide:"fallbackGuide",backButton:"back",copyButton:"copy"
   };
-  Object.keys(ids).forEach(k => text(k, x[ids[k]], k==="store"||k==="inquiryNotice"||k==="depositRuleTip"||k==="faqLink"||k==="lensDesc"||k==="guideItem1"||k==="guideItem2"||k==="guideNote"||k==="hlPrice"||k==="hlDesc"||/^(x300u|x500pm|x200u|x300p|oppo|iphone)Price$/.test(k)));
+  Object.keys(ids).forEach(k => text(k, x[ids[k]], k==="store"||k==="inquiryNotice"||k==="depositRuleTip"||k==="faqLink"||k==="lensDesc"||k==="guideItem1"||k==="guideItem2"||k==="guideNote"||k==="hlPrice"||k==="hlDesc"));
   ["d12a","d12x","d12b","d12c","d12d","d12e","d12f"].forEach(id => text(id, x.days));
   text("perDayA", x.perDay); text("perDayB", x.perDay); text("perUse", x.perUse);
-  document.querySelectorAll(".pd").forEach(e => { e.textContent = x.perDay; });
-  updatePriceMore();
 
   updateCalendarWeekdays(lang);
   updateModelLabels();
@@ -1301,35 +1363,18 @@ function setLanguage(lang) {
   checkLensTip();
 }
 
-function toggleLanguage() {
-  setLanguage(currentLang === "zh" ? "en" : "zh");
+function setupLangMenu() {
+  const pick = document.getElementById("langPick"), btn = document.getElementById("btn-lang-toggle");
+  const open = v => { pick.classList.toggle("open", v); btn.setAttribute("aria-expanded", v); };
+  btn.onclick = () => open(!pick.classList.contains("open"));
+  document.querySelectorAll("#langMenu button").forEach(b => b.onclick = () => { setLanguage(b.dataset.lang); open(false); btn.focus(); });
+  document.addEventListener("click", e => { if (!pick.contains(e.target)) open(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
 }
 
 function updateModelLabels(){
-  const labelsZh = [
-    "vivo x300 Ultra ｜ 旗艦長焦收音",
-    "vivo x500 Pro Max ｜ 電影級長焦旗艦",
-    "vivo x200 Ultra ｜ 高解析細節旗艦",
-    "vivo x300 Pro ｜ 旅行輕便長焦",
-    "OPPO Find X9 Ultra ｜ 哈蘇十倍光學",
-    "iPhone 17 Pro / Max ｜ Apple 旗艦系列",
-    "Insta360 Luna Ultra 標準套裝 ｜ 徠卡雙鏡 8K 雲台相機",
-    "僅租借 G2 增距鏡頭特仕組 ｜ 獨立鏡頭配件"
-  ];
-  const labelsEn = [
-    "vivo x300 Ultra ｜ Flagship Telephoto",
-    "vivo x500 Pro Max ｜ Cinema Telephoto",
-    "vivo x200 Ultra ｜ Best Image Detail",
-    "vivo x300 Pro ｜ Travel Long Zoom",
-    "OPPO Find X9 Ultra ｜ Hasselblad 10x",
-    "iPhone 17 Pro / Max ｜ Apple Flagship",
-    "Insta360 Luna Ultra Standard Kit ｜ Leica Dual-Lens 8K Gimbal",
-    "G2 Extender Set Only ｜ Accessories"
-  ];
-  const labels = currentLang === "zh" ? labelsZh : labelsEn;
-  [...document.getElementById("model").options].forEach((o, i) => { if(labels[i]) o.text = labels[i]; });
-  
-  const x = S();
+  const x = S(), names = ["vivo x300 Ultra", "vivo x500 Pro Max", "vivo x200 Ultra", "vivo x300 Pro", "OPPO Find X9 Ultra", "iPhone 17 Pro / Max", "Insta360 Luna Ultra " + x.kit, x.lensOnly];
+  [...document.getElementById("model").options].forEach((o, i) => { if (names[i]) o.text = names[i] + " ｜ " + x.models[i]; });
 }
 
 function applyTheme(theme) {
@@ -1437,6 +1482,143 @@ function getDatePressure(dateStr) {
   return "green";
 }
 
+/* 布料月曆動畫：把攤平的月曆畫成貼圖，貼在會垂墜的網格上；停下來後換回真正的月曆。動畫中也照樣點得到日期。 */
+const ClothCal = (() => {
+  const card = document.getElementById("ccCard"), panel = document.getElementById("ccPanel"), cv = document.getElementById("ccCanvas");
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NX = 20, NY = 24, N = (NX + 1) * (NY + 1), M = 26, DROP = .42, END = 2.3, TAP = .9;
+  let gl, prog, bufP, bufN, tex, count, W = 0, H = 0, dpr = 1, P, t = 0, last = 0, raf = 0, mode = "", seen = false, guard = 0, tx = 0, ty = 0, tt = 9;
+  const at = (i, j) => (j * (NX + 1) + i) * 3;
+
+  function setup() {
+    gl = cv.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!gl) return false;
+    cv.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null; seen = false; stop(); });   // 顯示晶片中斷：之後就用一般月曆
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec3 n;attribute vec2 u;uniform vec2 size;uniform float m;varying vec3 vn;varying vec2 vu;void main(){float k=1.+p.z/900.;vec2 c=vec2(size.x*.5,0.);vec2 q=c+(p.xy-c)*k+vec2(m,0.);vec2 s=size+vec2(2.*m,2.*m);gl_Position=vec4(q.x/s.x*2.-1.,1.-q.y/s.y*2.,-p.z/2000.,1.);vn=n;vu=u;}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec3 vn;varying vec2 vu;uniform sampler2D t;uniform float d;uniform float a;void main(){vec4 c=texture2D(t,vu);vec3 l=normalize(vec3(-.42,-.5,.76));float s=dot(normalize(vn),l)/l.z;float dark=clamp((1.-s)*1.25,0.,1.);vec2 g=fract(gl_FragCoord.xy/(3.*d))-.5;float dot_=1.-smoothstep(dark*.72-.12,dark*.72+.12,length(g));dot_*=step(.02,dark);vec3 col=c.rgb*(1.-dark*.42*a)*(1.-dot_*dark*.5*a);col+=c.a*clamp(s-1.,0.,.5)*.16;gl_FragColor=vec4(col,c.a);}"));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const idx = [], uv = [];
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      uv.push(i / NX, j / NY);
+      if (i < NX && j < NY) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1; idx.push(a, c, b, b, c, c + 1); }
+    }
+    count = idx.length;
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    const attr = (name, size, data) => { const b = gl.createBuffer(), l = gl.getAttribLocation(prog, name); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); return b; };
+    attr("u", 2, new Float32Array(uv)); bufP = attr("p", 3); bufN = attr("n", 3);
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    P = new Float32Array(N * 3);
+    return true;
+  }
+
+  function layout() {
+    const b = panel.getBoundingClientRect(); W = b.width; H = b.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round((W + 2 * M) * dpr); cv.height = Math.round((H + 2 * M) * dpr);
+    Object.assign(cv.style, { width: W + 2 * M + "px", height: H + 2 * M + "px", left: -M + "px", top: panel.offsetTop + "px" });
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+
+  /* 照真正月曆的位置與顏色畫一張貼圖，所以停下來換回去時看不出接縫 */
+  function paint() {
+    const c = document.createElement("canvas"); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const g = c.getContext("2d"), o = panel.getBoundingClientRect(), css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    g.scale(dpr, dpr);
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r[0], y); g.arcTo(x + w, y, x + w, y + h, r[1]); g.arcTo(x + w, y + h, x, y + h, r[2]); g.arcTo(x, y + h, x, y, r[3]); g.arcTo(x, y, x + w, y, r[0]); g.closePath(); };
+    rr(0, 0, W, H, [0, 0, 14, 14]); g.fillStyle = v("--cc-line"); g.fill();
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, v("--cc-a")); gr.addColorStop(1, v("--cc-b")); rr(1, 0, W - 2, H - 1, [0, 0, 13, 13]); g.fillStyle = gr; g.fill();
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    (function walk(el, alpha) {
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3 && n.textContent.trim()) {
+          const s = getComputedStyle(el), q = document.createRange(); q.selectNodeContents(n); const b = q.getBoundingClientRect();
+          g.globalAlpha = alpha; g.fillStyle = s.color; g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+          const m = g.measureText("0"), up = m.fontBoundingBoxAscent || parseFloat(s.fontSize) * .95, dn = m.fontBoundingBoxDescent || parseFloat(s.fontSize) * .23;
+          g.fillText(n.textContent.trim(), b.left - o.left + b.width / 2, b.top - o.top + (b.height - up - dn) / 2 + up);
+        } else if (n.nodeType === 1) {
+          const s = getComputedStyle(n), a = alpha * parseFloat(s.opacity); if (s.display === "none" || a === 0) continue;
+          if (!/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor)) {
+            const b = n.getBoundingClientRect(), r = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(k => { const x = s[`border${k}Radius`]; return Math.min(x.includes("%") ? b.width / 2 : parseFloat(x), b.width / 2, b.height / 2); });
+            rr(b.left - o.left, b.top - o.top, b.width, b.height, r); g.globalAlpha = a; g.fillStyle = s.backgroundColor; g.fill();
+            if (n.classList.contains("cc-chip")) { g.save(); g.clip(); g.fillStyle = v("--cc-halftone"); for (let y = 1.5; y < b.height; y += 3) for (let x = 1.5; x < b.width; x += 3) { g.beginPath(); g.arc(b.left - o.left + x, b.top - o.top + y, .95, 0, 7); g.fill(); } g.restore(); }
+          }
+          walk(n, a);
+        }
+      }
+    })(panel, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  }
+
+  /* 布的形狀：整片從標題列下滑出，下襬有直向布褶，落定後前後輕擺、慢慢攤平；點日期時那一點凹下去再彈回 */
+  const ease = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  function shape() {
+    const drop = mode === "drop", f = Math.min(1, t / DROP), u = Math.max(0, t - DROP), off = drop ? -(1 - f * f * (1.6 - .6 * f)) * (H + 10) : 0;
+    const tail = drop ? 1 - ease(END - .7, END, t) : 0, fold = drop ? (u ? Math.exp(-u / .75) * (.62 + .38 * Math.cos(u * 8.5)) : 1) * tail : 0;
+    const swing = drop && u ? Math.exp(-u / .5) * Math.sin(u * 9.5) * tail : 0, sway = drop && u ? Math.exp(-u / .6) * Math.sin(u * 6 + .5) * tail * ease(0, .2, u) : 0;
+    const tapOn = tt < TAP, ta = tapOn ? Math.exp(-tt / .2) * Math.cos(tt * 15) * ease(0, .05, tt) * (1 - ease(TAP - .3, TAP, tt)) : 0;
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      const o = at(i, j), a = i / NX, b = j / NY, h = b * b * (.35 + .65 * b);
+      const w = Math.sin(a * 20 + 1.1 + b * 1.3 + t * 2.2) * .62 + Math.sin(a * 11.5 - .6 - b * 1.8 - t * 1.6) * .5 + Math.sin(a * 31 + t * 3) * .16;
+      let x = a * W + sway * h * 5 + Math.cos(a * 20 + 1.1 + t * 2.2) * fold * h * 2.2, y = b * H + off, z = w * fold * h * 15 + swing * h * 30;
+      y += (w * 5 - 4) * fold * h + (drop && u ? Math.exp(-u / .18) * Math.sin(u * 17) * b * 7 * tail : 0);
+      if (tapOn) { const dx = a * W - tx, dy = b * H - ty, d = Math.sqrt(dx * dx + dy * dy), q = Math.exp(-d * d / 2600) * ta; z -= q * 15; x -= dx * q * .1; y -= dy * q * .1; z += Math.sin(d / 17 - tt * 22) * Math.exp(-d / 85 - tt / .22) * 2.6 * ease(0, .08, tt) * (1 - ease(TAP - .3, TAP, tt)) * Math.min(1, b * 6); }
+      P[o] = x; P[o + 1] = y; P[o + 2] = z;
+    }
+  }
+
+  const nor = new Float32Array(N * 3);
+  function draw() {
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+      const l = at(Math.max(0, i - 1), j), r = at(Math.min(NX, i + 1), j), u = at(i, Math.max(0, j - 1)), d = at(i, Math.min(NY, j + 1)), o = at(i, j);
+      const ax = P[r] - P[l], ay = P[r + 1] - P[l + 1], az = P[r + 2] - P[l + 2], bx = P[d] - P[u], by = P[d + 1] - P[u + 1], bz = P[d + 2] - P[u + 2];
+      nor[o] = ay * bz - az * by; nor[o + 1] = az * bx - ax * bz; nor[o + 2] = Math.max(.001, ax * by - ay * bx);
+    }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(gl.getUniformLocation(prog, "size"), W, H); gl.uniform1f(gl.getUniformLocation(prog, "m"), M); gl.uniform1f(gl.getUniformLocation(prog, "d"), dpr); gl.uniform1f(gl.getUniformLocation(prog, "a"), document.documentElement.getAttribute("data-theme") === "dark" ? 1 : .55);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufP); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufN); gl.bufferData(gl.ARRAY_BUFFER, nor, gl.DYNAMIC_DRAW);
+    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+  }
+  function stop() { clearTimeout(guard); cancelAnimationFrame(raf); raf = 0; mode = ""; card.classList.remove("cc-hide"); cv.classList.remove("on"); }
+  function frame(now) {
+    const d = Math.min(.034, (now - last) / 1000); last = now; t += d; tt += d;   // 手機掉格時動畫變慢、不跳格
+    if ((mode !== "drop" || t >= END) && tt >= TAP) return stop();
+    shape(); draw(); raf = requestAnimationFrame(frame);
+  }
+  function start(kind, x, y) {
+    try {
+      if (!gl && !setup()) return stop();
+      const going = mode !== ""; if (!going || kind === "drop") layout();
+      paint();
+      if (kind === "drop") { mode = kind; t = 0; tt = 9; } else { if (!going) { mode = kind; t = END; } tt = 0; tx = x; ty = y; }
+      card.classList.add("cc-hide"); cv.classList.add("on"); shape(); draw();
+      clearTimeout(guard); guard = setTimeout(stop, 7000);   // 動畫卡住也一定會換回月曆
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    } catch (e) { console.warn("cloth", e); stop(); }
+  }
+  let month = "", sel = "", tap = null;
+  card.addEventListener("pointerdown", e => { const b = panel.getBoundingClientRect(); tap = [e.clientX - b.left, e.clientY - b.top]; }, true);
+  return {
+    sync(m, s) {                                   // 每次重畫月曆後呼叫：換月→整片垂下；選日期→從點的地方起波紋
+      const was = [month, sel]; month = m; sel = s;
+      if (calm || !seen) return;
+      if (was[0] !== m) start("drop"); else if (was[1] !== s) start("tap", ...(tap || [W / 2, H / 2])); else if (mode) paint();
+    },
+    watch() {
+      if (calm || !window.IntersectionObserver || !window.WebGLRenderingContext) { seen = true; return; }
+      card.classList.add("cc-hide");
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); seen = true; start("drop"); } }, { threshold: .3 });
+      io.observe(card);
+    },
+    test(kind, sec, x, y) { seen = true; start(kind, x, y); clearTimeout(guard); cancelAnimationFrame(raf); raf = 0; if (kind === "drop") t = sec; else tt = sec; shape(); draw(); let m = 0; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const o = at(i, j); m = Math.max(m, Math.abs(P[o] - W * i / NX), Math.abs(P[o + 1] - H * j / NY), Math.abs(P[o + 2])); } return m; },
+    stop
+  };
+})();
+
 function renderCalendar(){
   const grid = document.getElementById("calDaysGrid");
   const monthTitle = document.getElementById("calMonthTitle");
@@ -1444,7 +1626,7 @@ function renderCalendar(){
 
   const y = calCurrentMonth.getFullYear();
   const m = calCurrentMonth.getMonth();
-  monthTitle.textContent = currentLang === "zh" ? `${y} 年 ${m + 1} 月` : `${calCurrentMonth.toLocaleString('en', { month: 'long' })} ${y}`;
+  monthTitle.textContent = S().month(y, m + 1);
 
   grid.innerHTML = "";
   const firstDay = new Date(y, m, 1).getDay();
@@ -1453,7 +1635,8 @@ function renderCalendar(){
 
   for (let i = 0; i < firstDay; i++) {
     const blank = document.createElement("div");
-    blank.className = "cal-cell disabled";
+    blank.className = "cal-cell disabled out";
+    blank.innerHTML = `<span class="cc-chip">${new Date(y, m, i - firstDay + 1).getDate()}</span>`;
     grid.appendChild(blank);
   }
 
@@ -1470,7 +1653,13 @@ function renderCalendar(){
       cell.classList.add("p-" + pressure);
     }
 
-    cell.innerHTML = `<span>${d}</span>${showPressure ? '<span class="cell-dot"></span>' : ''}`;
+    const evKey = `${y}/${mm}/${dd}`;
+    const hasEv = Array.isArray(activeEvents[evKey]) && activeEvents[evKey].length > 0;
+    const wd = (firstDay + d - 1) % 7, rs = calStartDate, re = calEndDate || calStartDate;
+    const inRange = rs && re > rs && dateStr >= rs && dateStr <= re;
+    const band = inRange ? `<i class="cc-band${dateStr === rs || wd === 0 || d === 1 ? " l" : ""}${dateStr === re || wd === 6 || d === totalDays ? " r" : ""}"></i>` : "";
+    cell.innerHTML = `${band}<span class="cc-chip">${d}</span><span class="cc-marks">${showPressure ? '<span class="cell-dot"></span>' : ''}${hasEv ? '<span class="ev-mark"></span>' : ''}</span>`;
+    if (hasEv) cell.title = activeEvents[evKey].map(e => e.t).join("、");
 
     if (dateStr < todayStr) {
       cell.classList.add("disabled");
@@ -1483,7 +1672,59 @@ function renderCalendar(){
     }
     grid.appendChild(cell);
   }
+  for (let i = firstDay + totalDays, n = 1; i < 42; i++, n++) {   // 固定 6 列，換月時高度不跳
+    const blank = document.createElement("div");
+    blank.className = "cal-cell disabled out";
+    blank.innerHTML = `<span class="cc-chip">${n}</span>`;
+    grid.appendChild(blank);
+  }
+  const X = S();
+  const hd = k => { const p = k.split("-").map(Number); return `${p[1]}/${p[2]}` + X.wkWrap(X.wk[new Date(p[0], p[1] - 1, p[2]).getDay()]); };
+  document.getElementById("ccHead").classList.toggle("empty", !calStartDate);
+  document.getElementById("ccRange").textContent = !calStartDate ? X.pickRange : calEndDate ? `${hd(calStartDate)} – ${hd(calEndDate)}` : `${hd(calStartDate)} – ${X.pickReturn}`;
+  renderMonthEvents(y, m);
   updateCalendarSummary();
+  ClothCal.sync(`${y}-${m}`, calStartDate + "~" + calEndDate);
+}
+
+// 當月大型活動清單（同場館同名稱的連續日期合併成一行；選到的起訖日內的活動標紫色）
+function renderMonthEvents(y, m){
+  const box = document.getElementById("calEvents");
+  if (!box) return;
+  box.textContent = "";
+  const prefix = `${y}/${String(m + 1).padStart(2, '0')}/`;
+  const todayKey = getTodayStr().replace(/-/g, "/");
+  const groups = {};
+  Object.keys(activeEvents || {}).sort().forEach(k => {
+    if (k.indexOf(prefix) !== 0 || k < todayKey) return;
+    (activeEvents[k] || []).forEach(e => {
+      const g = e.v + "|" + e.t;
+      (groups[g] = groups[g] || { v: e.v, t: e.t, days: [] }).days.push(k);
+    });
+  });
+  const list = Object.values(groups).sort((a, b) => a.days[0] < b.days[0] ? -1 : 1);
+  if (!list.length) return;
+  const title = document.createElement("div");
+  title.className = "cal-events-title";
+  title.textContent = S().evTitle;
+  const ul = document.createElement("ul");
+  const s0 = (calStartDate || "").replace(/-/g, "/"), s1 = (calEndDate || calStartDate || "").replace(/-/g, "/");
+  list.forEach(g => {
+    const md = k => { const p = k.split("/"); return Number(p[1]) + "/" + Number(p[2]); };
+    const first = g.days[0], last = g.days[g.days.length - 1];
+    const span = g.days.length === 1 ? md(first) : (first.slice(0, 7) === last.slice(0, 7) ? md(first) + "–" + Number(last.split("/")[2]) : md(first) + "–" + md(last));
+    const li = document.createElement("li");
+    if (s0 && g.days.some(k => k >= s0 && k <= s1)) li.className = "sel";
+    const d = document.createElement("span"); d.className = "ev-d"; d.textContent = span;
+    const t = document.createElement("span"); t.textContent = g.t + " ";
+    const v = document.createElement("span"); v.className = "ev-v"; v.textContent = "（" + venue(g.v) + "）";
+    li.append(d, t, v);
+    ul.appendChild(li);
+  });
+  const note = document.createElement("div");
+  note.className = "cal-events-note";
+  note.textContent = S().evNote;
+  box.append(title, ul, note);
 }
 
 function onDateCellClick(dateStr){
@@ -1517,8 +1758,7 @@ function updateCalendarSummary(){
   const alertBox = document.getElementById("pressureAlert");
   if (!sumEl) return;
 
-  const zhDays = ["(日)", "(一)", "(二)", "(三)", "(四)", "(五)", "(六)"];
-  const enDays = ["(Sun)", "(Mon)", "(Tue)", "(Wed)", "(Thu)", "(Fri)", "(Sat)"];
+  const X = S(), wd = d => `(${X.wk[d.getDay()]})`;
   let highestPressure = "green";
 
   if (calStartDate && calEndDate) {
@@ -1527,46 +1767,15 @@ function updateCalendarSummary(){
     const [y2, m2, d2] = calEndDate.split("-").map(Number);
     const dt2 = new Date(y2, m2 - 1, d2);
     const diffDays = Math.max(1, Math.round((dt2 - dt1) / (1000 * 3600 * 24)));
-    const sWkZh = zhDays[dt1.getDay()], eWkZh = zhDays[dt2.getDay()];
-    const sWkEn = enDays[dt1.getDay()], eWkEn = enDays[dt2.getDay()];
     const sDate = calStartDate.replace(/-/g, "/");
     const eDate = calEndDate.replace(/-/g, "/");
     
-    if (currentLang === "zh") {
       sumEl.innerHTML = `
         <div class="cal-summary-grid">
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl">預約檔期</span>
-            <span class="cal-summary-val">${sDate} ${sWkZh} ${calPickupTime}</span>
-          </div>
-          <div class="cal-summary-row tilde-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val">~</span>
-          </div>
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val">${eDate} ${eWkZh} 約${diffDays}日</span>
-          </div>
-        </div>
-      `;
-    } else {
-      sumEl.innerHTML = `
-        <div class="cal-summary-grid">
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl">Schedule</span>
-            <span class="cal-summary-val">${sDate} ${sWkEn} ${calPickupTime}</span>
-          </div>
-          <div class="cal-summary-row tilde-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val">~</span>
-          </div>
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val">${eDate} ${eWkEn} (approx ${diffDays} days)</span>
-          </div>
-        </div>
-      `;
-    }
+          <div class="cal-summary-row"><span class="cal-summary-lbl">${X.sumLabel}</span><span class="cal-summary-val">${sDate} ${wd(dt1)} ${calPickupTime}</span></div>
+          <div class="cal-summary-row tilde-row"><span class="cal-summary-lbl"></span><span class="cal-summary-val">~</span></div>
+          <div class="cal-summary-row"><span class="cal-summary-lbl"></span><span class="cal-summary-val">${eDate} ${wd(dt2)} ${X.sumDays(diffDays)}</span></div>
+        </div>`;
 
     let cur = new Date(dt1);
     while (cur <= dt2) {
@@ -1579,49 +1788,17 @@ function updateCalendarSummary(){
   } else if (calStartDate) {
     const [y1, m1, d1] = calStartDate.split("-").map(Number);
     const dt1 = new Date(y1, m1 - 1, d1);
-    const sWkZh = zhDays[dt1.getDay()];
-    const sWkEn = enDays[dt1.getDay()];
     const sDate = calStartDate.replace(/-/g, "/");
-    sumEl.innerHTML = currentLang === "zh"
-      ? `
+      sumEl.innerHTML = `
         <div class="cal-summary-grid">
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl">取機時間</span>
-            <span class="cal-summary-val">${sDate} ${sWkZh} ${calPickupTime}</span>
-          </div>
-          <div class="cal-summary-row tilde-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val">~</span>
-          </div>
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val" style="opacity:0.75;">請接續選擇歸還日期</span>
-          </div>
-        </div>
-      `
-      : `
-        <div class="cal-summary-grid">
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl">Pickup</span>
-            <span class="cal-summary-val">${sDate} ${sWkEn} ${calPickupTime}</span>
-          </div>
-          <div class="cal-summary-row tilde-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val">~</span>
-          </div>
-          <div class="cal-summary-row">
-            <span class="cal-summary-lbl"></span>
-            <span class="cal-summary-val" style="opacity:0.75;">Select return date</span>
-          </div>
-        </div>
-      `;
+          <div class="cal-summary-row"><span class="cal-summary-lbl">${X.sumPickup}</span><span class="cal-summary-val">${sDate} ${wd(dt1)} ${calPickupTime}</span></div>
+          <div class="cal-summary-row tilde-row"><span class="cal-summary-lbl"></span><span class="cal-summary-val">~</span></div>
+          <div class="cal-summary-row"><span class="cal-summary-lbl"></span><span class="cal-summary-val" style="opacity:0.75;">${X.sumNext}</span></div>
+        </div>`;
     highestPressure = getDatePressure(calStartDate);
   } else {
-    sumEl.textContent = currentLang === "zh" ? "請點選月曆選擇預定租賃起訖日期" : "Please select pickup and return dates";
+    sumEl.textContent = X.sumEmpty;
   }
-
-  updateCalHint();
-  updateStepper();
 
   if (alertBox) {
     if (highestPressure === "red") {
@@ -1636,32 +1813,6 @@ function updateCalendarSummary(){
       alertBox.style.display = "none";
     }
   }
-}
-
-// 2026-10-28 審查12：月曆上方常駐提示＋步驟進度
-let equipTouched = false;
-function updateCalHint(){
-  const h = document.getElementById("calHint"); if (!h) return;
-  const x = S();
-  const st = calStartDate && calEndDate ? "done" : (calStartDate ? "end" : "start");
-  h.textContent = st === "done" ? x.calHintDone : (st === "end" ? x.calHintEnd : x.calHintStart);
-  h.setAttribute("data-state", st);
-}
-function updateStepper(){
-  const cur = (calStartDate && calEndDate) ? 3 : ((equipTouched || calStartDate) ? 2 : 1);
-  [1,2,3].forEach(i => {
-    const e = document.getElementById("st" + i); if (!e) return;
-    e.classList.toggle("active", i === cur);
-    e.classList.toggle("done", i < cur);
-    if (i === cur) e.setAttribute("aria-current", "step"); else e.removeAttribute("aria-current");
-  });
-}
-function updatePriceMore(){
-  const card = document.getElementById("priceCard"), b = document.getElementById("priceMoreBtn");
-  if (!card || !b) return;
-  const collapsed = card.classList.contains("collapsed");
-  b.textContent = collapsed ? S().priceMore : S().priceLess;
-  b.setAttribute("aria-expanded", collapsed ? "false" : "true");
 }
 
 function toggleCalendarGuide(){
@@ -1745,7 +1896,7 @@ function renderSaved(){
   }
 
   const x = S();
-  box.innerHTML = `<span class="saved-close-x" id="clearDraftBtn" title="清除暫存">✕</span><span>${x.savedText}</span>`;
+  box.innerHTML = `<span class="saved-close-x" id="clearDraftBtn" title="${x.clear}">✕</span><span>${x.savedText}</span>`;
   box.classList.add("show");
 
   document.getElementById("clearDraftBtn").onclick = () => {
@@ -1756,7 +1907,7 @@ function renderSaved(){
     box.classList.remove("show");
     calStartDate = ""; calEndDate = ""; syncCalendarToHiddenInputs();
     const mdl = document.getElementById("model"); mdl.selectedIndex = 0; updateLens(false); updateNote(); renderCalendar();
-    showToast(currentLang === "zh" ? "已清除暫存資料" : "Draft cleared");
+    showToast(S().cleared);
   };
 }
 
@@ -1766,7 +1917,7 @@ function equipment(){
   if(l && l.value !== "none") {
     if(l.value === "200") cleanLens = " + 200mm 增距鏡";
     else if(l.value === "400") cleanLens = " + 400mm 增距鏡";
-    else return l.options[l.selectedIndex].text;
+    else return zh[l.value];   // 單租增距鏡：送出一律用中文名稱，客服系統才看得懂
   }
   return m + cleanLens;
 }
@@ -1821,13 +1972,12 @@ function setupPriceRowInteractions(){
       const modelVal = row.getAttribute("data-model");
       if (!modelVal) return;
 
-      if (modelVal === "cloud") {
-        showToast(currentLang === "zh" ? "雲端備份可在 LINE 詢問時告知客服加選。" : "Ask our LINE team to add cloud backup.");
+      if (modelVal === "highlight") {   // 花絮不是機型，只提示（原本會把機型選單清空）
+        showToast(S().hlHint);
         return;
       }
-      // 2026-10-28：花絮不是機型，點了跟雲端一樣只提示（原本會把機型選單清空）
-      if (modelVal === "highlight") {
-        showToast(currentLang === "zh" ? "精彩花絮剪輯可在交還時告知門市加購。" : "Ask our staff to add the highlight edit when you return the phone.");
+      if (modelVal === "cloud") {
+        showToast(S().cloudHint);
         return;
       }
 
@@ -1835,16 +1985,17 @@ function setupPriceRowInteractions(){
       mSelect.value = modelVal;
       updateLens(false);
       updateNote();
-      save();
-      equipTouched = true; updateStepper();
+          save();
 
-      // 2026-10-28 審查12：點價目先帶到「設備與鏡頭」確認，不直接跳月曆
+      // 點價目先帶到「設備與鏡頭」確認，不直接跳月曆
       const target = document.getElementById("formTitle");
       const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     });
   });
 }
+
+ClothCal.watch();
 
 async function init(){
   try{
@@ -1864,6 +2015,7 @@ async function init(){
     if (!r.ok) throw new Error("config unavailable");
     const data = await r.json();
     if (typeof data.hot_dates === "string") activeHotDates = data.hot_dates;
+    if (data.events && typeof data.events === "object" && !Array.isArray(data.events)) activeEvents = data.events;
     renderCalendar();
   } catch (_) {
     // 公告不代表即時庫存，設備與日期仍由專員確認。
@@ -1908,7 +2060,7 @@ async function send(m, b, k){
   if (isMobile) {
     try { await navigator.clipboard.writeText(m); } catch(err){}
     const cleanOaId = LINE_OA_ID.replace("@", "%40");
-    showToast(currentLang === "zh" ? "正在為您開啟 LINE 聊天室..." : "Opening LINE chat...");
+    showToast(S().opening);
     openLineWithFallback(m);
     return;
   }
@@ -1936,18 +2088,16 @@ function fallback(m){
   document.getElementById("copyButton").textContent = S().copy;
   document.getElementById("fallbackText").value = m;
   document.getElementById("fallbackSheet").classList.add("show");
+  document.getElementById("fbMask").classList.add("show");
   // 2026-10-24：電腦版加 LINE 連結與 QR Code（手機掃描後內容自動帶入）
   const oaUrl = `https://line.me/R/oaMessage/${LINE_OA_ID.replace("@", "%40")}/?${encodeURIComponent(m)}`;
-  const en = currentLang === "en";
   document.getElementById("fbOaId").textContent = LINE_OA_ID;
-  document.getElementById("fbQrTitle").textContent = en ? "Scan with your phone" : "用手機掃描 QR Code";
-  document.getElementById("fbQrDesc").textContent = en ? "Opens our LINE account with your inquiry filled in. Just tap send." : "會打開 LINE 官方帳號，詢問內容已自動帶入，按傳送即可。";
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   const op = document.getElementById("fbOpenLine"); op.href = oaUrl;
-  op.textContent = mobile ? (en ? "Open LINE again" : "再試一次開啟 LINE") : (en ? "Open LINE on this computer" : "在這台電腦開啟 LINE");
+  op.textContent = mobile ? S().openAgain : S().openPc;
   document.getElementById("fbQr").style.display = mobile ? "none" : "";
-  document.getElementById("fbQrTitle").textContent = mobile ? (en ? "LINE did not open?" : "LINE 沒有打開？") : (en ? "Scan with your phone" : "用手機掃描 QR Code");
-  document.getElementById("fbQrDesc").textContent = mobile ? (en ? "Your inquiry is copied. Open LINE, find our account and paste it." : "詢問內容已複製，打開 LINE 找到官方帳號貼上即可。") : (en ? "Opens our LINE account with your inquiry filled in. Just tap send. LINE for PC may not carry the text, but it is already copied for you." : "會打開 LINE 官方帳號，詢問內容已自動帶入，按傳送即可。電腦版 LINE 不一定能帶入內容，已幫你複製，貼上即可。");
+  document.getElementById("fbQrTitle").textContent = mobile ? S().mTitle : S().qrTitle;
+  document.getElementById("fbQrDesc").textContent = mobile ? S().mDesc : S().qrDesc;
   if (!mobile) drawQr(oaUrl);
   copyFallback();
 }
@@ -1965,7 +2115,7 @@ function drawQr(url){
   document.head.appendChild(sc);
 }
 
-function closeFallback(){ document.getElementById("fallbackSheet").classList.remove("show"); }
+function closeFallback(){ ["fallbackSheet", "fbMask"].forEach(i => document.getElementById(i).classList.remove("show")); }
 
 async function copyFallback(){
   const a = document.getElementById("fallbackText");
@@ -2026,16 +2176,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let savedLang = null;
   try { savedLang = localStorage.getItem("fir-language"); } catch(e){}
 
-  if (paramLang && (paramLang === "en" || paramLang === "zh")) {
-    setLanguage(paramLang);
-  } else if (savedLang && (savedLang === "en" || savedLang === "zh")) {
-    setLanguage(savedLang);
-  } else {
-    // 2026-11-11 夜審 1110 P17：跟 index.html 一樣，英日韓語系預設英文
-    let dev = "";
-    try { dev = (window.liff && liff.getLanguage && liff.getLanguage()) || navigator.language || ""; } catch(e) { dev = navigator.language || ""; }
-    setLanguage(/^(en|ja|ko)/i.test(dev) ? "en" : "zh");
-  }
+  setupLangMenu();
+  // 順序：網址指定 → 上次選的 → LINE／手機語言 → 中文
+  let dev = "";
+  try { dev = (window.liff && liff.getLanguage && liff.getLanguage()) || navigator.language || ""; } catch(e) { dev = navigator.language || ""; }
+  setLanguage(langKey(paramLang) || langKey(savedLang) || langKey(dev) || "zh");
 
   setupPriceRowInteractions();
 
@@ -2050,23 +2195,23 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("model").onchange = () => {
     updateLens(false);
     updateNote();
-    save();
-    equipTouched = true; updateStepper();
+      save();
   };
-  document.getElementById("lens").onchange = () => { checkLensTip(); save(); equipTouched = true; updateStepper(); };
-  const pmb = document.getElementById("priceMoreBtn");
-  if (pmb) pmb.onclick = () => { document.getElementById("priceCard").classList.toggle("collapsed"); updatePriceMore(); };
+  document.getElementById("lens").onchange = () => { checkLensTip(); save(); };
 
   // 從官網點「查看價目與檔期」帶 ?model= 時，先幫客人選好機型（2026-10-24）
   try {
     const MODEL_KEYS = { x300u:"vivo x300 Ultra", x500pm:"vivo x500 Pro Max", x200u:"vivo x200 Ultra", x300p:"vivo x300 Pro", x9u:"OPPO Find X9 Ultra", ip17pm:"iPhone 17 Pro Max", ilu:"Insta360 Luna Ultra 標準套裝" };
     const mk = MODEL_KEYS[URLP("model")];
     const sel = document.getElementById("model");
-    if (mk && [...sel.options].some(o => o.value === mk)) { const keep = (getDraft() || {}).model === mk; sel.value = mk; updateLens(keep); updateNote(); save(); equipTouched = true; updateStepper(); }
+    if (mk && [...sel.options].some(o => o.value === mk)) { const keep = (getDraft() || {}).model === mk; sel.value = mk; updateLens(keep); updateNote(); save(); }
   } catch(e){}
   
   document.getElementById("inquiryButton").onclick = inquiry;
   document.getElementById("backButton").onclick = closeFallback;
+  document.getElementById("fbClose").onclick = closeFallback;
+  document.getElementById("fbMask").onclick = closeFallback;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeFallback(); });
   document.getElementById("copyButton").onclick = copyFallback;
 
 
