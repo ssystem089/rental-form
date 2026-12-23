@@ -675,7 +675,17 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 <link rel="stylesheet" href="/assets/ss-theme-switch.css?v=2026110903">
 <script src="/assets/ss-theme-switch.js?v=2026110903" defer></script>
 <script>/* 2026-11-09 日月鍵換成點陣玻璃鍵；切換後照本頁原本的 applyTheme 套用 */document.addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".theme-morph-btn");if(b&&window.SSThemeSwitch)SSThemeSwitch.upgrade(b,{w:"36px",onChange:function(t){if(typeof applyTheme==="function")applyTheme(t)}})});</script>
-</head>
+<style>
+/* 2026-12-24 #橘方：LINE「選日期」小視窗（?p=dates&src=rm&model=…&lens=…）：只留型號、增距鏡、月曆、取機時間、確定鍵；平常開價目表不受影響 */
+.dates-mode .dm-hide,.dates-mode #liffStatus,.dates-mode #savedSelection,.dates-mode #deviceNote,.dates-mode #lensDetailTip,.dates-mode #calendarGuideBox,.dates-mode #calEvents,.dates-mode #calendarTitle,.dates-mode #calSummaryText,.dates-mode #inquiryNotice,.dates-mode #pressureAlert{display:none!important}
+.dates-mode .wrap{padding-top:12px;padding-bottom:0}
+.dates-mode #formSectionStep1{background:none;border:0;padding:0;box-shadow:none}
+.dates-mode .calendar-box{background:none;border:0;padding:0;margin:0}
+.dates-mode #inquiryButton{position:sticky;bottom:10px;z-index:5;margin-bottom:10px}
+.dates-mode #inquiryButton.dm-wait{opacity:.55}
+.dm-title{font-size:19px;font-weight:700;color:var(--text-main);margin:0 0 12px}
+.dm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dm-row .field{min-width:0}
+</style></head>
 <body>
 <main class="wrap">
 
@@ -997,7 +1007,7 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 // 送出詢問的官方帳號：預設 SSystem（@387wfayl）；FIR 圖文選單連結加 ?oa=fir → FIR（@923wiilr）。2026-10-19
 // 2026-10-24：參數統一解析（網址 query ＋ LIFF 的 liff.state，有無 ? 都可）。本次入口帶了任何參數就整組覆寫 sessionStorage 快取，
 // 沒帶才讀快取（LIFF 初始化改網址後仍拿得到；上一個入口的 src=rm 不會殘留到新入口）。
-const URL_KEYS = ["oa", "lang", "model", "src"];
+const URL_KEYS = ["oa", "lang", "model", "src", "p", "lens", "d"];
 const URLP_ALL = (function(){
   const out = {};
   try {
@@ -2235,6 +2245,68 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
   init();
+});
+</script>
+<script>
+/* 2026-12-24 #橘方：「選日期」小視窗模式 */
+document.addEventListener("DOMContentLoaded", function(){
+  if (URLP("p") !== "dates") return;
+  const T = { zh:["選型號和日期","請選型號","先點取機日","再點歸還日","確定 "], hans:["选型号和日期","请选型号","先点取机日","再点归还日","确定 "], en:["Phone & dates","Choose a phone","Tap pickup date","Tap return date","Confirm "], ja:["機種と日程を選択","機種を選択","受取日をタップ","返却日をタップ","決定 "], ko:["기종과 날짜 선택","기종 선택","수령일 선택","반납일 선택","확인 "] };
+  const tx = i => (T[currentLang] || T.zh)[i];
+  document.documentElement.classList.add("dates-mode");
+  const card = document.getElementById("formSectionStep1"), btn = document.getElementById("inquiryButton");
+  const model = document.getElementById("model"), lens = document.getElementById("lens");
+  [].forEach.call(card.parentElement.children, e => { if (e !== card) e.classList.add("dm-hide"); });
+  const h = document.createElement("h1"); h.className = "dm-title"; card.prepend(h);
+  const row = document.createElement("div"); row.className = "dm-row";
+  const mf = model.closest(".field"); mf.before(row); row.append(mf, document.getElementById("lensField"));
+  [...model.options].forEach(o => { if (o.value.indexOf("G2") >= 0) o.remove(); else o.textContent = o.value; });   // 單租鏡頭走原本價目表
+  if (!URLP("model")) { const o = new Option(tx(1), ""); model.prepend(o); model.value = ""; updateLens(false); }   // 還不知道型號：一定要客人自己選
+  else if (URLP("lens") && [...lens.options].some(o => o.value === URLP("lens"))) lens.value = URLP("lens");
+  calStartDate = ""; calEndDate = "";   // 不沿用上次存的日期
+  calCurrentMonth = new Date();
+  if (/^20\d\d-\d\d-\d\d$/.test(URLP("d")) && URLP("d") >= getTodayStr()) {   // 聊天室日曆點的取機日：直接帶入，只剩選歸還日
+    calStartDate = URLP("d"); const p = calStartDate.split("-").map(Number); calCurrentMonth = new Date(p[0], p[1] - 1, 1);
+  }
+  let closed = null, full = new Set();   // closed＝null：公休日還沒讀到，先當週日都公休
+  const base = renderCalendar;
+  const key = d => calCurrentMonth.getFullYear() + "-" + String(calCurrentMonth.getMonth() + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  const md = k => { const p = k.split("-").map(Number); return p[1] + "/" + p[2] + S().wkWrap(S().wk[new Date(p[0], p[1] - 1, p[2]).getDay()]); };
+  const label = () => {
+    h.textContent = tx(0);
+    const ok = model.value && calStartDate && calEndDate;
+    btn.classList.toggle("dm-wait", !ok);
+    btn.textContent = !model.value ? tx(1) : !calStartDate ? tx(2) : !calEndDate ? tx(3) : tx(4) + md(calStartDate) + "–" + md(calEndDate);
+  };
+  renderCalendar = function(){
+    base();
+    const picking = calStartDate && !calEndDate;   // 正在選歸還日：當天排滿也可以還，只擋公休
+    document.querySelectorAll("#calDaysGrid .cal-cell:not(.out)").forEach((c, i) => {
+      const k = key(i + 1);
+      if ((closed ? closed.has(k) : new Date(k + "T12:00").getDay() === 0) || (full.has(k) && !(picking && k >= calStartDate) && k !== calEndDate)) {
+        if (c.classList.contains("range-mid")) return;
+        c.classList.add("disabled"); c.onclick = null;
+      }
+    });
+    label();
+  };
+  const load = async () => {
+    const want = model.value;
+    try {
+      const r = await fetch("https://admin.24932067.xyz/api/public_configs?pick=" + encodeURIComponent(want.replace(" 標準套裝", "")), { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(5000) });
+      const d = await r.json();
+      if (want !== model.value) return;
+      closed = new Set(d.closed || []); full = new Set(d.full || []);
+      if (calStartDate && full.has(calStartDate)) { calStartDate = ""; calEndDate = ""; }   // 換型號後取機日剛好排滿：重選
+      renderCalendar();
+    } catch (_) { closed = closed || new Set(); renderCalendar(); }   // 讀不到就照一般月曆，送出後仍由專員確認
+  };
+  model.addEventListener("change", () => { full = new Set(); renderCalendar(); load(); });
+  btn.onclick = () => {
+    if (!model.value) { showToast(tx(1)); model.focus(); return; }
+    inquiry();
+  };
+  renderCalendar(); load();
 });
 </script>
 </body>
