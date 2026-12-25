@@ -1008,6 +1008,9 @@ textarea { width: 100%; height: 160px; padding: 10px; background: var(--panel-bg
 // 2026-10-24：參數統一解析（網址 query ＋ LIFF 的 liff.state，有無 ? 都可）。本次入口帶了任何參數就整組覆寫 sessionStorage 快取，
 // 沒帶才讀快取（LIFF 初始化改網址後仍拿得到；上一個入口的 src=rm 不會殘留到新入口）。
 const URL_KEYS = ["oa", "lang", "model", "src", "p", "lens", "d"];
+// 2026-12-25 夜審 P9：p／lens／d 是「選日期」小視窗這一次入口專用，不進 sessionStorage（不然之後正常開價目表還是小視窗）；
+// LIFF 初始化會把網址參數清掉，改放這一頁自己的 history.state，重新整理仍在、換入口就沒有。
+const ONCE_KEYS = ["p", "lens", "d"];
 const URLP_ALL = (function(){
   const out = {};
   try {
@@ -1016,12 +1019,17 @@ const URLP_ALL = (function(){
     const sq = new URLSearchParams(stQuery);
     URL_KEYS.forEach(k => { out[k] = q.get(k) || sq.get(k) || ""; });
     const hasAny = URL_KEYS.some(k => out[k]);
-    if (hasAny) { try { sessionStorage.setItem("urlp_all", JSON.stringify(out)); } catch(_) {} }
-    else { try { const c = JSON.parse(sessionStorage.getItem("urlp_all") || "null"); if (c) URL_KEYS.forEach(k => { out[k] = c[k] || ""; }); } catch(_) {} }
+    if (hasAny) { try { const keep = Object.assign({}, out); ONCE_KEYS.forEach(k => { delete keep[k]; }); sessionStorage.setItem("urlp_all", JSON.stringify(keep)); } catch(_) {} }
+    else {
+      try { const c = JSON.parse(sessionStorage.getItem("urlp_all") || "null"); if (c) URL_KEYS.forEach(k => { if (!ONCE_KEYS.includes(k)) out[k] = c[k] || ""; }); } catch(_) {}
+      const once = (history.state && history.state.urlOnce) || {}; ONCE_KEYS.forEach(k => { out[k] = once[k] || ""; });
+    }
   } catch(_) {}
   return out;
 })();
 function URLP(k){ return (URLP_ALL[k] || ""); }
+// iOS 15 沒有 AbortSignal.timeout（一呼叫就出錯，整段讀取失敗）→ 自己計時中止（2026-12-25 夜審 P9）
+function timeoutSignal(ms){ const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
 const OA_PARAM = (URLP("oa") || "").toLowerCase();
 const IS_FIR = OA_PARAM === "fir";
 // 2026-10-24：從官網連過來（帶 lang／model／src=web）時，LIFF 內不能確定開在哪個聊天室，一律改開官方帳號聊天室；
@@ -2030,7 +2038,7 @@ async function init(){
   try{
     await liff.init({ liffId: LIFF_ID });
     liffReady = true;
-    try { if (location.search) history.replaceState(null, "", location.pathname); } catch(_) {}
+    try { if (location.search) { const once = {}; ONCE_KEYS.forEach(k => { if (URLP(k)) once[k] = URLP(k); }); history.replaceState(Object.keys(once).length ? { urlOnce: once } : null, "", location.pathname); }; } catch(_) {}
     document.getElementById("liffStatus").classList.remove("show");
   } catch(e){
     console.warn("外部瀏覽器連線 LIFF:", e);
@@ -2039,7 +2047,7 @@ async function init(){
   // 前台由 GitHub 提供；Mini 可用時更新公告，失聯時沿用靜態公告。
   try {
     const r = await fetch("https://admin.24932067.xyz/api/public_configs", {
-      cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(4000)
+      cache: "no-store", credentials: "omit", signal: timeoutSignal(4000)
     });
     if (!r.ok) throw new Error("config unavailable");
     const data = await r.json();
@@ -2294,13 +2302,14 @@ document.addEventListener("DOMContentLoaded", function(){
   const load = async () => {
     const want = model.value;
     try {
-      const r = await fetch("https://admin.24932067.xyz/api/public_configs?pick=" + encodeURIComponent(want.replace(" 標準套裝", "")), { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(5000) });
+      const r = await fetch("https://admin.24932067.xyz/api/public_configs?pick=" + encodeURIComponent(want.replace(" 標準套裝", "")), { cache: "no-store", credentials: "omit", signal: timeoutSignal(5000) });
       const d = await r.json();
       if (want !== model.value) return;
-      closed = new Set(d.closed || []); full = new Set(d.full || []);
+      if (!r.ok || !Array.isArray(d.closed)) throw new Error("no closed days");
+      closed = new Set(d.closed); full = new Set(d.full || []);
       if (calStartDate && full.has(calStartDate)) { calStartDate = ""; calEndDate = ""; }   // 換型號後取機日剛好排滿：重選
       renderCalendar();
-    } catch (_) { closed = closed || new Set(); renderCalendar(); }   // 讀不到就照一般月曆，送出後仍由專員確認
+    } catch (_) { renderCalendar(); }   // 讀不到：closed 維持 null＝週日照擋（2026-12-25 夜審 P9），其他日子照一般月曆，送出後仍由專員確認
   };
   model.addEventListener("change", () => { full = new Set(); renderCalendar(); load(); });
   btn.onclick = () => {
