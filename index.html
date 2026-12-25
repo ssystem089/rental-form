@@ -2260,7 +2260,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* 2026-12-24 #橘方：「選日期」小視窗模式 */
 document.addEventListener("DOMContentLoaded", function(){
   if (URLP("p") !== "dates") return;
-  const T = { zh:["選型號和日期","請選型號","先點取機日","再點歸還日","確定 "], hans:["选型号和日期","请选型号","先点取机日","再点归还日","确定 "], en:["Phone & dates","Choose a phone","Tap pickup date","Tap return date","Confirm "], ja:["機種と日程を選択","機種を選択","受取日をタップ","返却日をタップ","決定 "], ko:["기종과 날짜 선택","기종 선택","수령일 선택","반납일 선택","확인 "] };
+  const T = { zh:["選型號和日期","請選型號","先點取機日","再點歸還日","確定 ","中間有排滿的日子，請重選歸還日"], hans:["选型号和日期","请选型号","先点取机日","再点归还日","确定 ","中间有排满的日子，请重选归还日"], en:["Phone & dates","Choose a phone","Tap pickup date","Tap return date","Confirm ","Some days in between are fully booked. Please pick an earlier return date"], ja:["機種と日程を選択","機種を選択","受取日をタップ","返却日をタップ","決定 ","途中に予約がいっぱいの日があります。返却日を選び直してください"], ko:["기종과 날짜 선택","기종 선택","수령일 선택","반납일 선택","확인 ","중간에 예약이 마감된 날이 있습니다. 반납일을 다시 선택해 주세요"] };
   const tx = i => (T[currentLang] || T.zh)[i];
   document.documentElement.classList.add("dates-mode");
   const card = document.getElementById("formSectionStep1"), btn = document.getElementById("inquiryButton");
@@ -2277,6 +2277,10 @@ document.addEventListener("DOMContentLoaded", function(){
   if (/^20\d\d-\d\d-\d\d$/.test(URLP("d")) && URLP("d") >= getTodayStr()) {   // 聊天室日曆點的取機日：直接帶入，只剩選歸還日
     calStartDate = URLP("d"); const p = calStartDate.split("-").map(Number); calCurrentMonth = new Date(p[0], p[1] - 1, 1);
   }
+  let loading = null, loadedAt = 0;
+  // 取機日之後第一個排滿的日子：最晚只能那天還，再後面就跨過沒機器的日子（2026-12-25 A18）
+  const lastReturn = () => calStartDate ? [...full].filter(k => k > calStartDate).sort()[0] || "" : "";
+  const dropCrossed = () => { const lim = lastReturn(); if (!lim || !calEndDate || calEndDate <= lim) return false; calEndDate = ""; syncCalendarToHiddenInputs(); return true; };
   let closed = null, full = new Set();   // closed＝null：公休日還沒讀到，先當週日都公休
   const base = renderCalendar;
   const key = d => calCurrentMonth.getFullYear() + "-" + String(calCurrentMonth.getMonth() + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
@@ -2289,31 +2293,42 @@ document.addEventListener("DOMContentLoaded", function(){
   };
   renderCalendar = function(){
     base();
-    const picking = calStartDate && !calEndDate;   // 正在選歸還日：當天排滿也可以還，只擋公休
+    const picking = calStartDate && !calEndDate;   // 正在選歸還日：當天排滿也可以還，只擋公休和排滿日之後
+    const lim = picking ? lastReturn() : "";
     document.querySelectorAll("#calDaysGrid .cal-cell:not(.out)").forEach((c, i) => {
       const k = key(i + 1);
-      if ((closed ? closed.has(k) : new Date(k + "T12:00").getDay() === 0) || (full.has(k) && !(picking && k >= calStartDate) && k !== calEndDate)) {
+      if ((closed ? closed.has(k) : new Date(k + "T12:00").getDay() === 0) || (full.has(k) && !(picking && k >= calStartDate) && k !== calEndDate) || (lim && k > lim)) {
         if (c.classList.contains("range-mid")) return;
         c.classList.add("disabled"); c.onclick = null;
       }
     });
     label();
   };
-  const load = async () => {
+  const load = () => { const p = fetchDays().finally(() => { if (loading === p) loading = null; }); return loading = p; };
+  const fetchDays = async () => {
     const want = model.value;
     try {
       const r = await fetch("https://admin.24932067.xyz/api/public_configs?pick=" + encodeURIComponent(want.replace(" 標準套裝", "")), { cache: "no-store", credentials: "omit", signal: timeoutSignal(5000) });
       const d = await r.json();
       if (want !== model.value) return;
       if (!r.ok || !Array.isArray(d.closed)) throw new Error("no closed days");
-      closed = new Set(d.closed); full = new Set(d.full || []);
+      closed = new Set(d.closed); full = new Set(d.full || []); loadedAt = Date.now();
       if (calStartDate && full.has(calStartDate)) { calStartDate = ""; calEndDate = ""; }   // 換型號後取機日剛好排滿：重選
+      if (dropCrossed()) showToast(tx(5));
       renderCalendar();
     } catch (_) { renderCalendar(); }   // 讀不到：closed 維持 null＝週日照擋（2026-12-25 夜審 P9），其他日子照一般月曆，送出後仍由專員確認
   };
-  model.addEventListener("change", () => { full = new Set(); renderCalendar(); load(); });
-  btn.onclick = () => {
+  model.addEventListener("change", () => { full = new Set(); loadedAt = 0; renderCalendar(); load(); });
+  let sending = false;
+  btn.onclick = async () => {
     if (!model.value) { showToast(tx(1)); model.focus(); return; }
+    if (sending) return;
+    sending = true; const picked = calEndDate;
+    try {   // 送出前再對一次：剛換型號還在讀、或畫面開超過 5 分鐘就先等最新的
+      if (loading) await loading; else if (loadedAt && Date.now() - loadedAt > 300000) await load();
+    } finally { sending = false; }
+    if (dropCrossed()) { showToast(tx(5)); renderCalendar(); return; }
+    if (picked && !calEndDate) return;   // 等資料時已清掉歸還日並提示過
     inquiry();
   };
   renderCalendar(); load();
